@@ -73,11 +73,20 @@ Registros em ordem de data; no mesmo dia, agrupados por integrante. O nome no in
 | _a confirmar_ | Claude Code | **Eulália:** comparação das telas implementadas com o Figma | Frontend | Parcialmente | Só a tela inicial do artesão foi comparada, por limite do plano do Figma. A estrutura do `PageHeader` foi confirmada como fiel ao design. |
 | _a confirmar_ | Claude Code | **Eulália:** documentação técnica: `docs/arquitetura.md` (organização do código e migração da Fake API para backend) e `docs/fluxos.md` (fluxos por perfil e limitações conhecidas) (PR #10) | Documentação | Ainda não: PR #10 não mesclada na `main` | A documentação foi pensada para complementar o README (PR #9) sem conflito, e uma afirmação incorreta sobre validação no login foi corrigida antes do commit. A PR #10 ainda não foi mesclada na `main`. |
 | 25/09/2026 | Claude Code | **Eulália:** integração das telas do comprador com a Fake API: vitrine, catálogo, artesãos, carrinho, checkout (criação de pedido), meus pedidos, minha conta, página da peça em `/produto/[id]` e perfil do artesão (PR #11) | Frontend, consumo de API, carrinho, pedidos | Não | O fluxo foi testado no navegador, em desktop e celular. A PR #11 não foi mesclada: a integração que entrou na `main` foi a da PR #12. |
+| 19/11/2026 | Claude Code | **Sarah:** rotas de criar, editar e excluir peça e de editar o perfil do artesão no backend, ligação do formulário de peça e do perfil do artesão a essas rotas e documentação Swagger em `/api/docs` | Backend, consumo de API, documentação da API | Sim | Entrou pelo PR #18, mesclado por Aguinaldo. A documentação Swagger passou a ser servida pelo backend em `/api/docs` |
+| 24/11/2026 | Claude Code | **Sarah:** redesenho acessível (Origem 2.0): paleta com contraste AA, fontes legíveis (Atkinson Hyperlegible Next e Bricolage Grotesque), escala tipográfica com mínimo de 16px e corpo de 18px, botões maiores, menu lateral com rótulos, dicas de preenchimento nos formulários do artesão e rótulos mais simples na área do artesão | Frontend (tema, recipes, telas) | Sim | Entrou pelo PR #56, mesclado por Sarah. O commit registra que nomes de tokens, rotas, services e props não mudaram: a mudança ficou no tema e nas recipes |
+| 24/11/2026 | Claude Code | **Sarah:** regras do plano de testes que o backend já cobria: senha com 8 caracteres e caractere especial no cadastro (comprador e artesão) e na troca de senha, e estoque limitado a 0–999, aplicadas também nos formulários do frontend; página de ajuda para recuperação de senha, já que o link do login apontava para uma rota inexistente | Frontend e backend (regras de senha e estoque), autenticação | Sim | Entrou pelo PR #58, mesclado por Sarah. O commit registra que as regras vêm dos casos TC25 e TC09 do plano de testes, já cobertos pelos testes do backend |
+| 24/11/2026 | Claude Code | **Sarah:** inscrição na newsletter salva no backend: rota `POST /newsletter` (uma linha por e-mail; inscrever de novo só atualiza o nome), migration, teste do controller, atualização do `docs/api.md` e do Swagger, e página que confirma com o e-mail digitado | Backend, banco de dados, frontend, documentação da API | Sim | Entrou pelo PR #59, mesclado por Sarah. O commit registra o teste do controller e a documentação atualizada |
+| 24/11/2026 | Claude Code | **Sarah:** ajustes visuais e links quebrados (chips da home maiores, cards com a mesma altura, foco visível nos botões, menu de Minha conta, link da política de privacidade na FAQ, título do Sobre nós legível sobre a foto) e melhorias na galeria da peça (miniaturas clicáveis, foto quadrada, zoom ao passar o mouse e largura máxima das páginas) | Frontend (home, cards, galeria da peça, Sobre nós) | Sim | Entraram pelos PRs #60, #61, #62 e #63, todos mesclados por Sarah |
+| 24/11/2026 | Claude Code | **Sarah:** correção do build do frontend ao integrar o PR #53: o teste de validação, escrito para o test runner do Node dentro de `src/`, quebrava o `next build`; foi movido para o jest com os mesmos casos | Testes, build | Sim | Entrou pelo PR #53, mesclado por Sarah. O commit registra que os mesmos casos passaram a rodar com `npm test` |
+| 24/11/2026 | Claude Code | **Sarah:** integração na `main` das branches de refatoração dos colegas e resolução de conflitos entre elas e a `main` | Git, integração | Sim | PRs #53, #54 e #55 mesclados por Sarah, com os merges das branches de integração no mesmo dia |
 | 02/12/2026 | Claude Code | **Caliel:** levantamento do que faltava para a Avaliação 2, comparando a página da disciplina no Notion com a branch `main`, e montagem do checklist da equipe no Google Docs, onde cada um marcou as tarefas que pegou | Organização da entrega | Sim | O checklist foi compartilhado com o grupo e as tarefas foram divididas por lá. |
 | 02/12/2026 | Claude Code | **Caliel:** implementado o carrinho salvo no backend: tabela `ItemCarrinho` com migration, rotas `GET`/`PUT`/`DELETE /carrinho` (route, controller, service e repository), carrinho esvaziado depois do pedido, sincronização no frontend (`useCarrinhoSync`) e testes. Também atualizados o `docs/api.md` e o Swagger | Backend, banco de dados, frontend (carrinho), documentação da API | Sim | Feito com autorização do grupo. Revisei as regras de junção do carrinho e pedi para seguir o padrão de loja virtual: somar o carrinho de visitante no login, usar o carrinho salvo ao recarregar e limpar o navegador ao sair. Os testes do backend e do frontend e o fluxo no navegador foram rodados antes do commit. |
 | 02/12/2026 | Claude Code | **Caliel:** teste do fluxo completo da aplicação (API com os três perfis, compra pela tela, telas do artesão e do admin, celular e leitura do site publicado), com a lista de problemas encontrados enviada para a equipe; correção de dois bugs: o checkout pedia login de quem já estava logado e não preenchia os dados da conta, e a mensagem ao cancelar de novo um pedido já cancelado dizia que ele tinha sido enviado | Frontend (checkout), backend (pedidos), testes | Sim | Os achados foram passados para a Elis, que concordou com as correções. Conferido rodando a aplicação localmente: testes do backend e do frontend passando, checkout testado logado (sem o aviso de login e com os dados da conta preenchidos) e como visitante (aviso aparecendo e formulário vazio), e o cancelamento repetido testado na API, que passou a responder "Este pedido já foi cancelado.". |
 | 02/12/2026 | Claude Code | **Caliel:** correção do caso achado pela Elis na revisão do PR #64: com o cookie expirado, o carrinho continuava no navegador e era somado de novo no login (dobrando as quantidades) ou ia para a conta de outra pessoa no mesmo computador. O `cartStore` passou a guardar o dono do carrinho, que sai do navegador quando a sessão expira; também atualizado o `frontend/CLAUDE.md` | Frontend (carrinho), documentação | Sim | Correção feita a partir da revisão da Elis, seguindo a ideia que ela sugeriu. Conferido rodando a aplicação localmente: testes do frontend, lint, tipos e build passando; no navegador, com a sessão expirada o carrinho saiu do navegador, a Ana voltou com a quantidade certa (sem dobrar), outra conta entrando no mesmo navegador não recebeu as peças dela, e a soma do carrinho de visitante no login continuou funcionando. |
 | 02/12/2026 | Claude Code | **Caliel:** atualização do README (funcionalidades do carrinho salvo, do checkout preenchido e do cadastro de artesão, que já usa a API; números dos testes de hoje) e da documentação da API (mensagem do cancelamento repetido e uso do carrinho no login e no fim da sessão); conferência das 49 rotas do código contra o `docs/api.md` e o Swagger | Documentação (README, `docs/api.md`, Swagger), testes | Sim | Conferido rodando os testes com cobertura no backend e no frontend para tirar os números do README, e checando no código que a tela de cadastro de artesão chama a API e que o artesão entra em análise. |
+| 02/12/2026 | Claude Code | **Elis:** ajustes do relatório de teste do site no ar: textos de pagamento e parcelas, as 27 UFs no campo Estado, página 404 em português, confirmação antes de ações importantes (suspender, remover forma de pagamento, decidir na curadoria), destino do login por perfil e pequenas correções no estoque, no catálogo e no cadastro de artesão | Frontend (checkout, áreas do artesão e do admin), correção de bugs | Sim | Testei cada ajuste antes de commitar, revisei os textos das telas e conferi o site publicado depois do merge. |
+| 02/12/2026 | Claude Code | **Elis:** levantamento do que faltava para a Avaliação 2, comparando o Notion da disciplina com a `main`; links do deploy e seção Arquitetura no README; explicação da arquitetura no `docs/arquitetura.md` (camadas, middlewares, erros e cache) | Documentação, README | Sim | Conferi o levantamento com o Notion e revisei o texto da arquitetura. |
 
 ---
 
@@ -247,6 +256,46 @@ Como a resposta foi utilizada:
 
 > A lista foi enviada para a Elis, que concordou com as correções dos bugs de código: o checkout pedia login de quem já estava logado e não preenchia os dados da conta, e a mensagem ao cancelar de novo um pedido dizia que ele tinha sido enviado (PR #65). Depois, o README e a documentação da API foram atualizados com o que mudou (PR #67). Os ajustes visuais e o deploy ficaram para a equipe dividir.
 
+### 17. Redesenho acessível, Origem 2.0 (Sarah, PR #56)
+
+Prompt ou descrição:
+
+> Aplicar ao frontend um redesenho voltado à acessibilidade, em resposta ao feedback do professor sobre legibilidade e contraste: paleta com contraste AA, fontes legíveis, escala tipográfica com mínimo de 16px, botões maiores, menu lateral com rótulos, dicas nos formulários do artesão e rótulos mais simples na área do artesão, mantendo nomes de tokens, rotas, services e props, com a mudança concentrada no tema do Chakra e nas recipes.
+
+Como a resposta foi utilizada:
+
+> O redesenho entrou na `main` pelo PR #56, mesclado por Sarah. A decisão de centralizar as regras de acessibilidade na camada de tema foi registrada no ADR-004.
+
+### 18. Regras de senha e de estoque (Sarah, PR #58)
+
+Prompt ou descrição:
+
+> Implementar no sistema as regras do plano de testes que os testes do backend já cobriam (TC25 e TC09): senha com 8 caracteres e um caractere especial no cadastro de comprador e de artesão e na troca de senha, e estoque de 0 a 999 ao editar o estoque ou salvar uma peça, com os mesmos limites validados nos formulários do frontend. Criar também a página de ajuda de recuperação de senha, para o link do login deixar de apontar para uma rota inexistente.
+
+Como a resposta foi utilizada:
+
+> As regras e a página entraram na `main` pelo PR #58, mesclado por Sarah. Como o site ainda não envia e-mail, a página de recuperação explica como pedir uma nova senha à equipe do Origem.
+
+### 19. Newsletter salva no backend (Sarah, PR #59)
+
+Prompt ou descrição:
+
+> Fazer a inscrição na newsletter funcionar de verdade: salvar cada inscrição no backend, com uma linha por e-mail e atualização do nome em novas inscrições, incluindo migration, teste do controller, `docs/api.md` e Swagger, e confirmar na página com o e-mail digitado pela pessoa.
+
+Como a resposta foi utilizada:
+
+> A funcionalidade entrou na `main` pelo PR #59, mesclado por Sarah, com a rota documentada.
+
+### 20. Rotas de peças e de perfil do artesão e Swagger (Sarah, PR #18)
+
+Prompt ou descrição:
+
+> Criar no backend as rotas de criar, editar e excluir peça e de editar o perfil do artesão, ligar o formulário de peça e o perfil do artesão do frontend a essas rotas e documentar a API com Swagger em `/api/docs`.
+
+Como a resposta foi utilizada:
+
+> O código entrou na `main` pelo PR #18, mesclado por Aguinaldo. O Swagger passou a ser a documentação interativa do backend.
+
 ---
 
 ## 5. Partes do projeto que tiveram apoio de IA
@@ -263,7 +312,7 @@ Marquem os itens em que houve uso de IA.
 - [x] Fake API
 - [x] Backend
 - [x] Banco de dados
-- [ ] Autenticação
+- [x] Autenticação
 - [x] Carrinho
 - [x] Pedidos
 - [ ] Recomendação
