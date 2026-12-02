@@ -212,7 +212,7 @@ export const openapi = {
         tags: ["Pedidos e avaliações"],
         summary: "Cancelar ou avançar o andamento do pedido",
         description:
-          "Cancelar: só o dono (ou o admin), e só antes do envio; devolve as peças ao estoque. " +
+          "Cancelar: só o dono (ou o admin), e só antes do envio; devolve as peças ao estoque. Pedido já cancelado responde 409. " +
           "Avançar: só o admin, uma etapa por vez (processando → emSeparacao → enviado → entregue); enviado exige codigoRastreio.",
         security: comLogin,
         parameters: [idNoCaminho("10495")],

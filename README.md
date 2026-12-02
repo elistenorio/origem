@@ -131,9 +131,9 @@ Todos os dados das telas vêm do backend.
 - Vitrine (home) com peças e artesãos em destaque
 - Catálogo com busca e filtros (categoria, técnica, material, região, preço, disponibilidade) e ordenação
 - Detalhe do produto e perfil do artesão com suas peças
-- Carrinho (alterar quantidade, remover, calcular frete) e checkout com simulação de compra
+- Carrinho (alterar quantidade, remover, calcular frete) e checkout com simulação de compra. Com login, o carrinho fica salvo na conta (`/carrinho`): o que foi colocado como visitante é somado no login, e o checkout já vem com nome, e-mail, telefone e endereço da conta
 - Meus pedidos (acompanhar, cancelar e avaliar) e Minha conta
-- Login e cadastro de comprador ligados ao backend (JWT em cookie): o cabeçalho mostra quem está logado, "Sair" encerra a sessão e as áreas do comprador (`/minha-conta`, `/pedidos`), do artesão (`/artesao/*`) e do admin (`/admin/*`) pedem login com o perfil certo. O cadastro de artesão ainda é só a tela, sem API
+- Login e cadastro de comprador ligados ao backend (JWT em cookie): o cabeçalho mostra quem está logado, "Sair" encerra a sessão e as áreas do comprador (`/minha-conta`, `/pedidos`), do artesão (`/artesao/*`) e do admin (`/admin/*`) pedem login com o perfil certo. O cadastro de artesão (`/cadastro/artesao`) também usa a API (`POST /usuarios/artesao`): o perfil entra em análise e passa pela curadoria antes de aparecer na vitrine
 
 **Artesão**
 - Dashboard, meu perfil, meu catálogo (adicionar, editar e ocultar peças, com o parecer da curadoria), estoque e pedidos com as peças dele
@@ -155,6 +155,6 @@ Banco no Supabase, backend no Render (`render.yaml`) e frontend na Vercel. Passo
 
 ## Evidências
 - Declaração de uso de IA: [`docs/uso-de-ia.md`](docs/uso-de-ia.md)
-- Testes unitários do backend (`npm test`, 23/11/2026): 106 testes, 104 passando. Os 2 que falham são defeitos já registrados no plano de testes: estoque 1000 aceito (TC09, HU-030) e senha sem caractere especial aceita (TC25, HU-001). Cobertura de ramificações do `pedidos.service.ts`: 82%.
-- Testes unitários do frontend (`npm test`, 23/11/2026): 42 testes, todos passando, com os casos TC36, TC37, TC38, TC40 (passo 1) e TC48 do plano de testes. Cobertura de linhas de 100% no `cartStore.ts` e nos utils testados.
+- Testes unitários do backend (`npm test`, 02/12/2026): 136 testes, todos passando, com os casos TC01, TC02, TC05, TC07, TC09, TC23, TC24, TC25, TC39, TC40, TC42, TC43, TC44, TC45, TC48, TC50 e TC51 do plano de testes. Os 2 defeitos registrados em 23/11 (estoque 1000 aceito, TC09, HU-030, e senha sem caractere especial aceita, TC25, HU-001) foram corrigidos e os testes deles passam. Cobertura de ramificações do `pedidos.service.ts`: 82%.
+- Testes unitários do frontend (`npm test`, 02/12/2026): 68 testes, todos passando, com os casos TC36, TC37, TC38, TC40 (passo 1) e TC48 do plano de testes. Cobertura de linhas de 100% no `cartStore.ts` e nos utils testados.
 - Prints e vídeo do fluxo no ambiente publicado: _a incluir após o deploy_

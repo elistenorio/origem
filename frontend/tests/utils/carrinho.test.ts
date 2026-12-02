@@ -82,6 +82,15 @@ describe("cartStore: carrinho sincronizado e dono", () => {
     expect(carrinho().items).toHaveLength(1)
   })
 
+  it("setDono marca o carrinho como da conta, sem mexer nos itens", () => {
+    carrinho().addItem(conjBrasileiro, 1)
+
+    carrinho().setDono("u1")
+
+    expect(carrinho().dono).toBe("u1")
+    expect(carrinho().items).toHaveLength(1)
+  })
+
   it("o dono fica salvo no localStorage junto com os itens", () => {
     carrinho().setItems([{ produto: conjBrasileiro, quantidade: 1 }], "u1")
 
