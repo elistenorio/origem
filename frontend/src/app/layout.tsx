@@ -1,6 +1,7 @@
 import localFont from "next/font/local"
 import { Provider } from "@/components/ui/provider"
 import { SessionLoader } from "@/components/autenticacao/SessionLoader"
+import { CartSync } from "@/components/carrinho/CartSync"
 
 // Cada fonte vira uma variável CSS (--font-titulo / --font-corpo),
 // que o tema do Chakra lê em src/theme/system.ts.
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <Provider>
           <SessionLoader />
+          <CartSync />
           {children}
         </Provider>
       </body>
