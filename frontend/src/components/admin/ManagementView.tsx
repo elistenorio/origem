@@ -2,8 +2,9 @@
 
 import { useState } from "react"
 import NextLink from "next/link"
-import { Alert, Badge, HStack, IconButton, Stack, Table, Tabs, Text } from "@chakra-ui/react"
+import { Alert, Badge, Button, HStack, IconButton, Stack, Table, Tabs, Text } from "@chakra-ui/react"
 import { BiShow, BiBlock, BiCheckCircle } from "react-icons/bi"
+import { OrigemDialog } from "@/components/common/OrigemDialog"
 import { Tile } from "@/components/common/Tile"
 import { AvatarItem } from "@/components/common/AvatarItem"
 import { StatusBadge } from "@/components/common/StatusBadge"
@@ -28,6 +29,9 @@ const STATUS_USUARIO = [{ value: "ativo", label: "Ativo" }, { value: "suspenso",
 const STATUS_PRODUTO = [{ value: "publicado", label: "Publicado" }, { value: "emAnalise", label: "Em análise" }, { value: "ajustesSolicitados", label: "Ajustes solicitados" }, { value: "rascunho", label: "Rascunho" }, { value: "indisponivel", label: "Indisponível" }, { value: "recusado", label: "Recusado" }]
 const STATUS_PEDIDO = [{ value: "processando", label: "Processando" }, { value: "emSeparacao", label: "Em separação" }, { value: "enviado", label: "Enviado" }, { value: "entregue", label: "Entregue" }, { value: "cancelado", label: "Cancelado" }]
 
+
+type AcaoPendente = { titulo: string; descricao: string; botao: string; suspender: boolean; acao: () => Promise<void> }
+
 function Categorias() {
   const { data, loading, error, recarregar } = useApi(() => produtosService.opcoesFiltro(), [])
   return (
@@ -46,6 +50,7 @@ function Categorias() {
 export function ManagementView() {
   const [versao, setVersao] = useState(0)
   const [erroAcao, setErroAcao] = useState<string>()
+  const [pendente, setPendente] = useState<AcaoPendente | null>(null)
 
   async function executar(acao: () => Promise<void>) {
     setErroAcao(undefined)
@@ -55,6 +60,12 @@ export function ManagementView() {
     } catch (e) {
       setErroAcao(e instanceof ApiError ? e.message : "Não foi possível concluir a ação.")
     }
+  }
+
+  function confirmar() {
+    if (!pendente) return
+    setPendente(null)
+    executar(pendente.acao)
   }
 
   const colunasArtesao: Coluna<Artesao>[] = [
@@ -72,7 +83,9 @@ export function ManagementView() {
         )}
         {(a.status === "publicado" || a.status === "indisponivel") && (
           <IconButton aria-label={a.status === "indisponivel" ? `Reativar ${a.nome}` : `Suspender ${a.nome}`} variant="ghost" size="sm"
-            onClick={() => executar(() => adminService.alterarStatusArtesao(a.id, a.status === "indisponivel" ? "publicado" : "indisponivel"))}>
+            onClick={() => setPendente(a.status === "indisponivel"
+              ? { titulo: `Reativar ${a.nome}?`, descricao: "O artesão e as peças publicadas dele voltam para a vitrine.", botao: "Reativar", suspender: false, acao: () => adminService.alterarStatusArtesao(a.id, "publicado") }
+              : { titulo: `Suspender ${a.nome}?`, descricao: "O perfil e as peças saem da vitrine na hora.", botao: "Suspender", suspender: true, acao: () => adminService.alterarStatusArtesao(a.id, "indisponivel") })}>
             {a.status === "indisponivel" ? <BiCheckCircle /> : <BiBlock />}
           </IconButton>
         )}
@@ -86,7 +99,9 @@ export function ManagementView() {
     { titulo: "Status", render: (u) => <Badge variant={u.status === "ativo" ? "sucesso" : "perigo"}>{u.status}</Badge> },
     { titulo: "Ações", alinhar: "end", render: (u) => (
       <IconButton aria-label={u.status === "suspenso" ? `Reativar ${u.nome}` : `Suspender ${u.nome}`} variant="ghost" size="sm"
-        onClick={() => executar(() => adminService.alterarStatusCliente(u.id, u.status === "suspenso" ? "ativo" : "suspenso"))}>
+        onClick={() => setPendente(u.status === "suspenso"
+          ? { titulo: `Reativar ${u.nome}?`, descricao: "A pessoa volta a poder entrar na conta e comprar.", botao: "Reativar", suspender: false, acao: () => adminService.alterarStatusCliente(u.id, "ativo") }
+          : { titulo: `Suspender ${u.nome}?`, descricao: "A pessoa perde o acesso à conta na hora e não consegue mais entrar.", botao: "Suspender", suspender: true, acao: () => adminService.alterarStatusCliente(u.id, "suspenso") })}>
         {u.status === "suspenso" ? <BiCheckCircle /> : <BiBlock />}
       </IconButton>
     ) },
@@ -148,6 +163,21 @@ export function ManagementView() {
           </Tabs.Content>
         </Tile>
       </Tabs.Root>
+      {pendente && (
+        <OrigemDialog
+          open
+          onClose={() => setPendente(null)}
+          titulo={pendente.titulo}
+          descricao={pendente.descricao}
+          size="sm"
+          rodape={
+            <>
+              <Button variant="claro" onClick={() => setPendente(null)}>Voltar</Button>
+              <Button variant={pendente.suspender ? "perigo" : "origem"} onClick={confirmar}>{pendente.botao}</Button>
+            </>
+          }
+        />
+      )}
     </AdminShell>
   )
 }

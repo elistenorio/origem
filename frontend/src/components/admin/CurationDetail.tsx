@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { Box, Button, Card, Flex, Heading, HStack, Image, Link, SimpleGrid, Stack, Text } from "@chakra-ui/react"
 import { BiFile } from "react-icons/bi"
+import { OrigemDialog } from "@/components/common/OrigemDialog"
 import { Tile } from "@/components/common/Tile"
 import { StatusBadge } from "@/components/common/StatusBadge"
 import { Timeline } from "@/components/common/Timeline"
@@ -20,6 +21,19 @@ export function CurationDetail({ item, onDecidido }: CurationDetailProps) {
   const [faltaParecer, setFaltaParecer] = useState(false)
   const [enviando, setEnviando] = useState<DecisaoCuradoria>()
   const [erro, setErro] = useState<string>()
+  const [confirmar, setConfirmar] = useState<"aprovar" | "recusar" | null>(null)
+
+  function pedirConfirmacao(decisao: "aprovar" | "recusar") {
+    const semParecer = decisao === "recusar" && !parecer.trim()
+    setFaltaParecer(semParecer)
+    if (!semParecer) setConfirmar(decisao)
+  }
+
+  function confirmarDecisao() {
+    if (!confirmar) return
+    setConfirmar(null)
+    handleDecidir(confirmar)
+  }
 
   async function handleDecidir(decisao: DecisaoCuradoria) {
     const texto = parecer.trim()
@@ -107,13 +121,30 @@ export function CurationDetail({ item, onDecidido }: CurationDetailProps) {
         />
         {erro && <Text color="origem.perigo" fontSize="sm" role="alert">{erro}</Text>}
         <Flex gap="3" justify="space-between" wrap="wrap">
-          <Button variant="perigo" onClick={() => handleDecidir("recusar")} loading={enviando === "recusar"} disabled={!!enviando}>Recusar</Button>
+          <Button variant="perigo" onClick={() => pedirConfirmacao("recusar")} loading={enviando === "recusar"} disabled={!!enviando}>Recusar</Button>
           <HStack gap="3">
             <Button variant="secundario" onClick={() => handleDecidir("ajustes")} loading={enviando === "ajustes"} disabled={!!enviando}>Solicitar ajustes</Button>
-            <Button variant="origem" onClick={() => handleDecidir("aprovar")} loading={enviando === "aprovar"} disabled={!!enviando}>Aprovar</Button>
+            <Button variant="origem" onClick={() => pedirConfirmacao("aprovar")} loading={enviando === "aprovar"} disabled={!!enviando}>Aprovar</Button>
           </HStack>
         </Flex>
       </Stack>
+      {confirmar && (
+        <OrigemDialog
+          open
+          onClose={() => setConfirmar(null)}
+          titulo={confirmar === "aprovar" ? `Aprovar ${item.titulo}?` : `Recusar ${item.titulo}?`}
+          descricao={confirmar === "aprovar"
+            ? (item.tipo === "artesaos" ? "O perfil do artesão é publicado no site." : "A peça é publicada na vitrine.")
+            : "O parecer fica registrado e essa decisão não pode ser desfeita."}
+          size="sm"
+          rodape={
+            <>
+              <Button variant="claro" onClick={() => setConfirmar(null)}>Voltar</Button>
+              <Button variant={confirmar === "aprovar" ? "origem" : "perigo"} onClick={confirmarDecisao}>{confirmar === "aprovar" ? "Aprovar" : "Recusar"}</Button>
+            </>
+          }
+        />
+      )}
     </Tile>
   )
 }

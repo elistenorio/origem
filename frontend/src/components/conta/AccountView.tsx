@@ -9,6 +9,7 @@ import { AccountSidebar } from "@/components/conta/AccountSidebar"
 import { LogoutLink } from "@/components/autenticacao/LogoutLink"
 import { AppCheckbox } from "@/components/common/AppCheckbox"
 import { FormField } from "@/components/common/FormField"
+import { OrigemDialog } from "@/components/common/OrigemDialog"
 import { PageBreadcrumb } from "@/components/common/PageBreadcrumb"
 import { SectionCard } from "@/components/common/SectionCard"
 import { StatusBadge } from "@/components/common/StatusBadge"
@@ -41,6 +42,7 @@ export function AccountView() {
   const { data: pedidos } = useApi(() => minhaContaService.pedidos(), [])
   const [atualizada, setAtualizada] = useState<MinhaConta>()
   const [janela, setJanela] = useState<Janela>(null)
+  const [cartaoRemover, setCartaoRemover] = useState<number | null>(null)
   const acoes = useEnvio("Não foi possível salvar.")
   const usuario = atualizada ?? data
   const fechar = () => setJanela(null)
@@ -51,6 +53,7 @@ export function AccountView() {
   }
 
   async function removerCartao(indice: number) {
+    setCartaoRemover(null)
     await acoes.enviar(async () => setAtualizada(await minhaContaService.removerCartao(indice)))
   }
 
@@ -144,7 +147,7 @@ export function AccountView() {
                             <Text fontSize="xs" color="origem.textoSuave">{forma.detalhe}</Text>
                           </Box>
                         </HStack>
-                        <IconButton aria-label={`Remover ${forma.titulo} ${forma.detalhe}`} variant="ghost" size="sm" onClick={() => removerCartao(indice)}><BiTrash /></IconButton>
+                        <IconButton aria-label={`Remover ${forma.titulo} ${forma.detalhe}`} variant="ghost" size="sm" onClick={() => setCartaoRemover(indice)}><BiTrash /></IconButton>
                       </HStack>
                     ))}
                   </Grid>
@@ -188,6 +191,21 @@ export function AccountView() {
             {janela === "senha" && <PasswordDialog open onClose={fechar} />}
             {janela === "cartao" && <CardDialog open onClose={fechar} onSalvo={setAtualizada} />}
             {janela === "excluir" && <DeleteAccountDialog open onClose={fechar} onExcluida={contaExcluida} />}
+            {cartaoRemover !== null && usuario.formasPagamento[cartaoRemover] && (
+              <OrigemDialog
+                open
+                onClose={() => setCartaoRemover(null)}
+                titulo="Remover forma de pagamento?"
+                descricao={`${usuario.formasPagamento[cartaoRemover].titulo} sai das suas formas de pagamento salvas.`}
+                size="sm"
+                rodape={
+                  <>
+                    <Button variant="claro" onClick={() => setCartaoRemover(null)}>Voltar</Button>
+                    <Button variant="perigo" onClick={() => removerCartao(cartaoRemover)}>Remover</Button>
+                  </>
+                }
+              />
+            )}
           </>
         )}
       </DataState>
