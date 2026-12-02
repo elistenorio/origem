@@ -67,6 +67,7 @@ export const openapi = {
     { name: "Autenticação e cadastro" },
     { name: "Vitrine", description: "Rotas públicas" },
     { name: "Newsletter", description: "Pública" },
+    { name: "Carrinho", description: "Carrinho salvo do usuário logado (qualquer perfil)" },
     { name: "Pedidos e avaliações" },
     { name: "Minha conta", description: "Usuário logado (comprador ou artesão)" },
     { name: "Artesão", description: "Só para o perfil artesao" },
@@ -174,11 +175,34 @@ export const openapi = {
     },
 
     // ---------- Pedidos e avaliações ----------
+    "/carrinho": {
+      get: {
+        tags: ["Carrinho"],
+        summary: "Carrinho salvo",
+        description: "Peças lidas na hora (preço e estoque atuais). Peça fora da vitrine some; a quantidade nunca passa do estoque.",
+        security: comLogin,
+        responses: { 200: json("Carrinho"), 401: semLogin },
+      },
+      put: {
+        tags: ["Carrinho"],
+        summary: "Gravar o carrinho inteiro",
+        description: "Substitui o carrinho salvo. A mesma peça em duas linhas vira uma só (quantidades somadas). `{ itens: [] }` esvazia.",
+        security: comLogin,
+        requestBody: corpo("SalvarCarrinhoInput"),
+        responses: { 200: json("Carrinho", "Carrinho como ficou"), 400: invalido, 401: semLogin },
+      },
+      delete: {
+        tags: ["Carrinho"],
+        summary: "Esvaziar o carrinho",
+        security: comLogin,
+        responses: { 204: { description: "Carrinho esvaziado" }, 401: semLogin },
+      },
+    },
     "/pedidos": {
       post: {
         tags: ["Pedidos e avaliações"],
         summary: "Finalizar a compra",
-        description: "Aberta a visitantes; com login, o pedido fica ligado à conta. Baixa o estoque.",
+        description: "Aberta a visitantes; com login, o pedido fica ligado à conta e o carrinho salvo é esvaziado. Baixa o estoque.",
         requestBody: corpo("NovoPedidoInput"),
         responses: { 201: json("Pedido", "Pedido criado"), 400: invalido, 404: naoEncontrado, 409: erro("Sem estoque (OUT_OF_STOCK)") },
       },
@@ -470,6 +494,33 @@ export const openapi = {
       cookieAuth: { type: "apiKey", in: "cookie", name: "token", description: "Gravado por POST /auth/login" },
     },
     schemas: {
+      Carrinho: {
+        type: "object",
+        properties: {
+          itens: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: { produto: { $ref: "#/components/schemas/Produto" }, quantidade: { type: "integer", example: 2 } },
+            },
+          },
+        },
+      },
+      SalvarCarrinhoInput: {
+        type: "object",
+        required: ["itens"],
+        properties: {
+          itens: {
+            type: "array",
+            maxItems: 50,
+            items: {
+              type: "object",
+              required: ["produtoId", "quantidade"],
+              properties: { produtoId: { type: "string", example: "p10" }, quantidade: { type: "integer", minimum: 1, maximum: 999, example: 2 } },
+            },
+          },
+        },
+      },
       AssinaturaNewsletterInput: {
         type: "object",
         required: ["nome", "email", "aceitouTermos"],

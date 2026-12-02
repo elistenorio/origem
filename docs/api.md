@@ -221,6 +221,44 @@ Resposta `201` com o nome e o e-mail como ficaram salvos (o e-mail em minúscula
 Erros:
 - `400 VALIDATION`: sem nome ("Informe seu nome."), e-mail inválido ("Informe um e-mail válido.") ou `aceitouTermos` diferente de `true` ("Marque que aceita receber e-mails para assinar.").
 
+### `GET /carrinho`
+
+Carrinho salvo do usuário logado (qualquer perfil). Sem login, o carrinho fica só no navegador (localStorage); ao entrar na conta, o frontend junta os dois e grava com `PUT /carrinho`.
+
+Resposta `200`, com as peças lidas na hora (preço e estoque atuais), na ordem em que foram adicionadas:
+
+```json
+{
+  "itens": [{ "produto": { "id": "p10", "titulo": "Quartinha", "preco": 98, "estoque": 5, "...": "Produto completo" }, "quantidade": 2 }]
+}
+```
+
+- Peça que saiu da vitrine (ocultada, recusada ou excluída) não aparece.
+- A quantidade nunca passa do estoque atual. Peça esgotada aparece com 1 unidade: quem recusa é o `POST /pedidos` (`409 OUT_OF_STOCK`).
+
+Erro: `401 UNAUTHORIZED` sem login.
+
+### `PUT /carrinho`
+
+Grava o carrinho inteiro (substitui o que estava salvo). O frontend chama a cada mudança no carrinho, com uma pequena espera para juntar cliques seguidos.
+
+```json
+{ "itens": [{ "produtoId": "p10", "quantidade": 2 }, { "produtoId": "p3", "quantidade": 1 }] }
+```
+
+Resposta `200` com o carrinho como ficou, no mesmo formato do `GET /carrinho`. `{ "itens": [] }` esvazia o carrinho.
+
+- A mesma peça em duas linhas vira uma linha só, com as quantidades somadas.
+- Peças fora da vitrine são descartadas e a quantidade é limitada ao estoque (mesmas regras do `GET`).
+
+Erros:
+- `400 VALIDATION`: sem a lista `itens`, mais de 50 peças diferentes, item sem `produtoId` ou quantidade que não é inteiro de 1 a 999.
+- `401 UNAUTHORIZED`: sem login.
+
+### `DELETE /carrinho`
+
+Esvazia o carrinho salvo. Resposta `204` (sem corpo). Erro: `401 UNAUTHORIZED` sem login.
+
 ### `POST /pedidos`
 
 Finaliza a compra (como visitante). A tela envia os itens do carrinho, os dados do comprador, o endereço, a opção de frete escolhida (uma das devolvidas por `GET /frete`) e o pagamento.
@@ -238,7 +276,7 @@ Finaliza a compra (como visitante). A tela envia os itens do carrinho, os dados 
 
 Resposta `201` com o `Pedido` criado: `status` `processando`, título e preço de cada peça "fotografados" no momento da compra, `subtotal` e `total` calculados pela API.
 
-- Aberta a visitantes. Se houver login (cookie), o pedido fica ligado à conta e aparece em `GET /minha-conta/pedidos`.
+- Aberta a visitantes. Se houver login (cookie), o pedido fica ligado à conta, aparece em `GET /minha-conta/pedidos` e o carrinho salvo (`GET /carrinho`) é esvaziado.
 - Preço, título e artesão vêm do banco, nunca do corpo enviado.
 - Do `frete`, só a `modalidade` (`pac` ou `sedex`) é usada: valor e prazo são recalculados pelo CEP do endereço, com a mesma regra de `GET /frete`.
 - Baixa o estoque de cada peça, numa transação. Se duas compras disputarem a última unidade, só uma passa (a outra recebe `409 OUT_OF_STOCK`).
@@ -754,11 +792,3 @@ Sem corpo. Apaga o cookie e responde `204` (sem corpo). Funciona mesmo sem estar
 Quem está logado, a partir do cookie. Como o token é httpOnly, é assim que o frontend descobre, ao abrir ou recarregar a página, se há sessão. Resposta `200` com o `Usuario`.
 
 Erro: `401 UNAUTHORIZED` sem cookie, com token inválido ou expirado, ou se o usuário não existe mais.
-
-## Rotas planejadas
-
-Ainda não existem no código.
-
-| Rota | Tela |
-|---|---|
-| carrinho salvo no backend | carrinho |
