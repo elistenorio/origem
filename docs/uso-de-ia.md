@@ -23,7 +23,7 @@ A maior parte das contribuições foi enviada por pull request, para revisão da
 | GitHub Copilot |  |  |
 | Gemini |  |  |
 | Claude | Conversas de apoio: entender a estrutura do frontend (recipes do tema), como rodar o projeto, planejar a ordem das telas e organizar ideias | Giulia Marianna Dias Ferreira, Eulália Regina Silva de Albuquerque |
-| Outra: Claude Code (com o conector do Figma) | Prototipação de telas no Figma, implementação e refatoração de telas e componentes, Fake API e integração das telas, correção de bugs, auditoria do código, resolução de conflitos de Git, documentação, README e orientação sobre o deploy | Elis Tenório, Aguinaldo Neto, Sarah Cyrne Ferreira, Eulália Regina Silva de Albuquerque |
+| Outra: Claude Code (com o conector do Figma) | Prototipação de telas no Figma, implementação e refatoração de telas e componentes, Fake API e integração das telas, correção de bugs, auditoria do código, resolução de conflitos de Git, documentação, README e orientação sobre o deploy. Na Avaliação 2, também: checklist do que faltava, carrinho salvo no backend e teste do fluxo completo | Elis Tenório, Aguinaldo Neto, Sarah Cyrne Ferreira, Eulália Regina Silva de Albuquerque, Caliel Feijó |
 
 ---
 
@@ -73,6 +73,11 @@ Registros em ordem de data; no mesmo dia, agrupados por integrante. O nome no in
 | _a confirmar_ | Claude Code | **Eulália:** comparação das telas implementadas com o Figma | Frontend | Parcialmente | Só a tela inicial do artesão foi comparada, por limite do plano do Figma. A estrutura do `PageHeader` foi confirmada como fiel ao design. |
 | _a confirmar_ | Claude Code | **Eulália:** documentação técnica: `docs/arquitetura.md` (organização do código e migração da Fake API para backend) e `docs/fluxos.md` (fluxos por perfil e limitações conhecidas) (PR #10) | Documentação | Ainda não: PR #10 não mesclada na `main` | A documentação foi pensada para complementar o README (PR #9) sem conflito, e uma afirmação incorreta sobre validação no login foi corrigida antes do commit. A PR #10 ainda não foi mesclada na `main`. |
 | 25/09/2026 | Claude Code | **Eulália:** integração das telas do comprador com a Fake API: vitrine, catálogo, artesãos, carrinho, checkout (criação de pedido), meus pedidos, minha conta, página da peça em `/produto/[id]` e perfil do artesão (PR #11) | Frontend, consumo de API, carrinho, pedidos | Não | O fluxo foi testado no navegador, em desktop e celular. A PR #11 não foi mesclada: a integração que entrou na `main` foi a da PR #12. |
+| 02/12/2026 | Claude Code | **Caliel:** levantamento do que faltava para a Avaliação 2, comparando a página da disciplina no Notion com a branch `main`, e montagem do checklist da equipe no Google Docs, onde cada um marcou as tarefas que pegou | Organização da entrega | Sim | O checklist foi compartilhado com o grupo e as tarefas foram divididas por lá. |
+| 02/12/2026 | Claude Code | **Caliel:** implementado o carrinho salvo no backend: tabela `ItemCarrinho` com migration, rotas `GET`/`PUT`/`DELETE /carrinho` (route, controller, service e repository), carrinho esvaziado depois do pedido, sincronização no frontend (`useCarrinhoSync`) e testes. Também atualizados o `docs/api.md` e o Swagger | Backend, banco de dados, frontend (carrinho), documentação da API | Sim | Feito com autorização do grupo. Revisei as regras de junção do carrinho e pedi para seguir o padrão de loja virtual: somar o carrinho de visitante no login, usar o carrinho salvo ao recarregar e limpar o navegador ao sair. Os testes do backend e do frontend e o fluxo no navegador foram rodados antes do commit. |
+| 02/12/2026 | Claude Code | **Caliel:** teste do fluxo completo da aplicação (API com os três perfis, compra pela tela, telas do artesão e do admin, celular e leitura do site publicado), com a lista de problemas encontrados enviada para a equipe; correção de dois bugs: o checkout pedia login de quem já estava logado e não preenchia os dados da conta, e a mensagem ao cancelar de novo um pedido já cancelado dizia que ele tinha sido enviado | Frontend (checkout), backend (pedidos), testes | Sim | Os achados foram passados para a Elis, que concordou com as correções. Conferido rodando a aplicação localmente: testes do backend e do frontend passando, checkout testado logado (sem o aviso de login e com os dados da conta preenchidos) e como visitante (aviso aparecendo e formulário vazio), e o cancelamento repetido testado na API, que passou a responder "Este pedido já foi cancelado.". |
+| 02/12/2026 | Claude Code | **Caliel:** correção do caso achado pela Elis na revisão do PR #64: com o cookie expirado, o carrinho continuava no navegador e era somado de novo no login (dobrando as quantidades) ou ia para a conta de outra pessoa no mesmo computador. O `cartStore` passou a guardar o dono do carrinho, que sai do navegador quando a sessão expira; também atualizado o `frontend/CLAUDE.md` | Frontend (carrinho), documentação | Sim | Correção feita a partir da revisão da Elis, seguindo a ideia que ela sugeriu. Conferido rodando a aplicação localmente: testes do frontend, lint, tipos e build passando; no navegador, com a sessão expirada o carrinho saiu do navegador, a Ana voltou com a quantidade certa (sem dobrar), outra conta entrando no mesmo navegador não recebeu as peças dela, e a soma do carrinho de visitante no login continuou funcionando. |
+| 02/12/2026 | Claude Code | **Caliel:** atualização do README (funcionalidades do carrinho salvo, do checkout preenchido e do cadastro de artesão, que já usa a API; números dos testes de hoje) e da documentação da API (mensagem do cancelamento repetido e uso do carrinho no login e no fim da sessão); conferência das 49 rotas do código contra o `docs/api.md` e o Swagger | Documentação (README, `docs/api.md`, Swagger), testes | Sim | Conferido rodando os testes com cobertura no backend e no frontend para tirar os números do README, e checando no código que a tela de cadastro de artesão chama a API e que o artesão entra em análise. |
 
 ---
 
@@ -222,6 +227,26 @@ Como a resposta foi utilizada:
 
 > A integração foi incorporada e testada no navegador em desktop e celular. Durante os testes, foi identificado um problema no `package-lock.json` da branch da Fake API. [completar]
 
+### 15. Carrinho salvo no backend (Caliel, PRs #64 e #66)
+
+Prompt ou descrição:
+
+> Pedimos ao Claude Code que implementasse o carrinho salvo no backend, item da lista do que faltava para a Avaliação 2 ("Carrinho deve estar integrado ao backend e ao fluxo de pedido"), seguindo as camadas do projeto (route, controller, service e repository), com testes e com a documentação da API atualizada.
+
+Como a resposta foi utilizada:
+
+> O código entrou pelo PR #64, revisado e mergeado pela Elis. A primeira versão usava a maior quantidade quando a mesma peça estava no carrinho do navegador e no salvo; Caliel pediu para seguir o padrão de loja virtual: somar o carrinho de visitante no login, usar o carrinho salvo ao recarregar e limpar o navegador ao sair. Na revisão, a Elis achou o caso do cookie expirado, corrigido no PR #66 com a ideia que ela sugeriu.
+
+### 16. Teste do fluxo completo e correções (Caliel, PRs #65 e #67)
+
+Prompt ou descrição:
+
+> Pedimos ao Claude Code que testasse o fluxo completo da aplicação (API com os três perfis, compra pela tela, telas do artesão e do admin, celular e o site publicado) e listasse os problemas encontrados.
+
+Como a resposta foi utilizada:
+
+> A lista foi enviada para a Elis, que concordou com as correções dos bugs de código: o checkout pedia login de quem já estava logado e não preenchia os dados da conta, e a mensagem ao cancelar de novo um pedido dizia que ele tinha sido enviado (PR #65). Depois, o README e a documentação da API foram atualizados com o que mudou (PR #67). Os ajustes visuais e o deploy ficaram para a equipe dividir.
+
 ---
 
 ## 5. Partes do projeto que tiveram apoio de IA
@@ -236,8 +261,8 @@ Marquem os itens em que houve uso de IA.
 - [x] Tipagem TypeScript
 - [x] Consumo de API
 - [x] Fake API
-- [ ] Backend
-- [ ] Banco de dados
+- [x] Backend
+- [x] Banco de dados
 - [ ] Autenticação
 - [x] Carrinho
 - [x] Pedidos
@@ -281,6 +306,7 @@ Registro da equipe:
 - (Eulália) A IA apontou como inconsistência o uso de "→" e "+" nos botões e sugeriu trocá-los por ícones. Ao conferir o código, verificou-se que "texto →" é o padrão do projeto inteiro, inclusive nas telas novas. A sugestão foi descartada.
 - (Eulália) A IA sugeriu usar `StatusBadge` para as etiquetas "Peça única" e "Novo". Como esse componente é destinado a status (pedido, estoque), e não a etiquetas, foram usadas as tags da própria peça.
 - (Eulália) O plano previa aplicar `PageHeader` na página da newsletter, mas o título faz parte de um layout em duas colunas. Foi usado apenas o `PageContainer`, para preservar o visual.
+- (Caliel) Na primeira versão do carrinho salvo, a IA juntava o carrinho do navegador com o salvo usando a maior quantidade de cada peça. Caliel pediu para seguir o padrão de loja virtual, e a regra foi refeita: soma no login e carrinho salvo ao recarregar.
 
 **Erros da IA**
 
@@ -292,6 +318,11 @@ Registro da equipe:
 - (Eulália) No `docs/fluxos.md`, a IA afirmou que a tela de login validava os campos. A conferência no código mostrou que apenas os cadastros validam, e o texto foi corrigido antes do commit.
 - (Eulália) Ao remover dados de exemplo sem uso, um script apagou também funções do painel admin que estavam no mesmo arquivo. O `tsc` acusou o erro e o arquivo foi restaurado antes do commit.
 - (Eulália) Em um estouro de largura na página Minha conta (celular), a IA diagnosticou a causa errada e alterou o `SectionCard`. A causa real era a linha dos pedidos recentes; a primeira alteração foi desfeita e a correção aplicada no lugar certo.
+- (Caliel) O carrinho salvo (PR #64) não tratava o cookie de login expirado: o carrinho continuava no navegador e era somado de novo no login, dobrando as quantidades, ou ia para a conta de outra pessoa no mesmo computador. A Elis achou o caso na revisão, e ele foi corrigido no PR #66.
+- (Caliel) A IA concluiu que o backend publicado estava desatualizado porque o Render seguia a branch `feat/backend-vitrine`. A Giulia mostrou que o serviço já apontava para a `main`, e o diagnóstico foi descartado; a causa passou a ser investigada pelos logs de deploy do Render.
+- (Caliel) No começo, a IA tomou a conta do GitHub logada na máquina como sendo da Giulia e atribuiu ao Caliel trabalhos dela. O engano foi corrigido quando Caliel avisou quem estava usando a ferramenta.
+- (Caliel) No teste do fluxo, a IA marcou como falha 7 casos que eram erro do próprio script de teste (formato da requisição diferente do contrato). Antes de virarem achados, os casos foram conferidos no `docs/api.md` e refeitos; sobrou só um problema real (a mensagem do cancelamento repetido).
+- (Caliel) A ordem das peças do carrinho mudava entre a gravação e a leitura, porque todas eram gravadas com o mesmo horário na transação. O problema apareceu no teste com o banco local e foi corrigido antes do commit.
 
 **Limitações**
 
@@ -299,6 +330,8 @@ Registro da equipe:
 - (Sarah) Um patch gerado pela IA não aplicou porque a branch tinha sido atualizada por outro integrante. Foi preciso gerar uma nova versão sobre o código atualizado.
 - (Eulália) A comparação com o Figma ficou incompleta: as comparações foram disparadas em paralelo sem considerar o limite do plano Starter do Figma, e o ambiente da ferramenta não tinha acesso ao figma.com para baixar imagens. Apenas uma tela foi comparada.
 - (Eulália) No início, a ferramenta não tinha acesso ao repositório, e o push precisou ser feito manualmente pela integrante após a liberação.
+- (Caliel) O conector do Google Docs não tinha acesso ao documento do checklist da equipe, então o preenchimento foi feito pelo navegador.
+- (Caliel) A ferramenta não tem acesso ao painel do Render, então o diagnóstico do deploy depende de prints e logs enviados pela integrante dona da conta.
 
 ---
 
