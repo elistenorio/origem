@@ -21,22 +21,24 @@ Artesãos e produtores criativos têm pouca visibilidade digital, dependem de in
 
 ## Tecnologias utilizadas
 
-**Frontend (Avaliação 1)**
+**Frontend (em `frontend/`)**
 - [Next.js 16](https://nextjs.org) (App Router) com React 19 e React Compiler
 - TypeScript
 - [Chakra UI v3](https://chakra-ui.com): componentes, tema, recipes e tokens de cor do Origem (`frontend/src/theme`)
-- [Zustand](https://zustand.docs.pmnd.rs): estado global no navegador (ex.: preferências de cookies)
+- [Axios](https://axios-http.com): requisições ao backend, numa instância única em `src/services/api.ts`
+- [Zustand](https://zustand.docs.pmnd.rs): estado global no navegador (carrinho, usuário logado e preferências de cookies)
 - React Icons
 - ESLint
 - Testes unitários com [Jest](https://jestjs.io), configurado pelo `next/jest`
 - Tailwind CSS (instalado pela stack da disciplina; os estilos das telas são feitos com Chakra UI)
 
-**Backend (Avaliação 2, em `backend/`)**
+**Backend (em `backend/`)**
 - Node.js + Express + TypeScript
 - [Prisma](https://www.prisma.io) com PostgreSQL (Docker no ambiente local; Supabase em produção)
 - Autenticação com JWT (`jsonwebtoken`) em cookie httpOnly, senhas com `bcryptjs`
 - `cors` e `cookie-parser`
 - Cache com [Redis](https://redis.io) (`redis`) em `GET /produtos` e `GET /produtos/:id`: Docker no ambiente local; Key Value do Render em produção
+- Documentação da API com Swagger (`swagger-ui-express`), em `/api/docs`
 - Testes unitários com [Jest](https://jestjs.io) e `ts-jest`
 
 ## Arquitetura
@@ -47,7 +49,7 @@ Explicação completa, com o exemplo de um pedido passando pelas camadas, em [`d
 
 ## Como executar localmente
 
-Pré-requisitos: [Node.js](https://nodejs.org) 20.9 ou mais recente (recomendado: versão LTS) e Git.
+Pré-requisitos: [Node.js](https://nodejs.org) 22 (a versão fixada no `package.json` do frontend e do backend, a mesma usada na Vercel e no Render) e Git.
 
 ```bash
 git clone https://github.com/elistenorio/origem.git
