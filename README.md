@@ -39,6 +39,12 @@ Artesãos e produtores criativos têm pouca visibilidade digital, dependem de in
 - Cache com [Redis](https://redis.io) (`redis`) em `GET /produtos` e `GET /produtos/:id`: Docker no ambiente local; Key Value do Render em produção
 - Testes unitários com [Jest](https://jestjs.io) e `ts-jest`
 
+## Arquitetura
+
+O frontend (Next.js, na Vercel) e o backend (Express, no Render) são aplicações separadas, que conversam só por uma API REST em JSON. No frontend, as telas buscam os dados por uma camada de services (componente → hook → service → axios). O backend é organizado em camadas (rota → controller → service → repository), guarda os dados num PostgreSQL (Supabase) pelo Prisma e usa o Redis como cache da vitrine.
+
+Explicação completa, com o exemplo de um pedido passando pelas camadas, em [`docs/arquitetura.md`](docs/arquitetura.md).
+
 ## Como executar localmente
 
 Pré-requisitos: [Node.js](https://nodejs.org) 20.9 ou mais recente (recomendado: versão LTS) e Git.
