@@ -61,7 +61,7 @@ export function ReviewOrderDialog({ pedido, onClose, onAvaliado }: ReviewOrderDi
       <OrigemDialog open={!!pedido} onClose={fechar} titulo="Obrigada pela avaliação!" size="sm">
         <Stack gap="4" pb="4" align="center" textAlign="center">
           <StarRating value={nota} />
-          <Text>Sua avaliação foi enviada e vai aparecer na página da peça depois de uma rápida revisão.</Text>
+          <Text>Sua avaliação foi enviada e o artesão já pode ver o que você achou.</Text>
           <Button variant="origem" w="full" onClick={fechar}>Voltar para Meus pedidos</Button>
         </Stack>
       </OrigemDialog>
