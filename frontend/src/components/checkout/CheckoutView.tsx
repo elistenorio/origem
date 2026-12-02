@@ -12,13 +12,18 @@ import { SelectField } from "@/components/common/SelectField"
 import { EmptyMessage } from "@/components/feedback/EmptyMessage"
 import { LoadingState } from "@/components/feedback/LoadingState"
 import { OrderSummary } from "@/components/carrinho/OrderSummary"
+import { useApi } from "@/hooks/useApi"
+import { useSessao } from "@/hooks/useSessao"
 import { ApiError } from "@/services/api"
+import { minhaContaService } from "@/services/minhaConta.service"
 import { pedidosService } from "@/services/pedidos.service"
 import { useCartStore } from "@/store/cartStore"
 import { validateCheckout } from "@/utils/validateCheckout"
 import { montarPedido } from "@/utils/montarPedido"
+import { preencherComConta } from "@/utils/preencherCheckout"
 import { ESTADOS } from "@/constants/regioes"
 import type { DadosCheckout, ErrosCheckout } from "@/types/checkout"
+import type { MinhaConta } from "@/types/usuario"
 import { CheckoutSteps } from "./CheckoutSteps"
 import { PaymentFields } from "./PaymentFields"
 import { LoginPromptDialog } from "./LoginPromptDialog"
@@ -44,6 +49,18 @@ export function CheckoutView() {
   const [convidarLogin, setConvidarLogin] = useState(true)
   const [enviando, setEnviando] = useState(false)
   const [erroEnvio, setErroEnvio] = useState<string>()
+  const { usuario, verificado } = useSessao()
+
+  // Com login, o formulário já vem com nome, e-mail, telefone e endereço da conta (só nos campos vazios).
+  const { data: conta } = useApi(
+    () => (usuario ? minhaContaService.buscar() : Promise.resolve(undefined)),
+    [usuario?.id],
+  )
+  const [contaAplicada, setContaAplicada] = useState<MinhaConta>()
+  if (conta && conta !== contaAplicada) {
+    setContaAplicada(conta)
+    setDados((d) => preencherComConta(d, conta))
+  }
 
   // O carrinho fica salvo no navegador; até a tela abrir nele, mostra "carregando" (evita erro de hidratação).
   const noNavegador = useSyncExternalStore(() => () => {}, () => true, () => false)
@@ -156,7 +173,8 @@ export function CheckoutView() {
         </Flex>
       </form>
 
-      <LoginPromptDialog open={convidarLogin && !pedidoCriado} onClose={() => setConvidarLogin(false)} />
+      {/* Convite para entrar: só para quem não está logado (depois de conferir a sessão). */}
+      <LoginPromptDialog open={verificado && !usuario && convidarLogin && !pedidoCriado} onClose={() => setConvidarLogin(false)} />
       <OrderPlacedDialog pedido={pedidoCriado} onClose={() => setPedidoCriado(null)} />
     </PageContainer>
   )
