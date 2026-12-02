@@ -8,7 +8,6 @@ type StockItemRowProps = {
   category: string
   imageUrl: string
   quantity: number // estoque atual
-  minQuantity: number // estoque mínimo antes de virar "baixo estoque"
   status: StatusKey
   onEditQuantity?: () => void
   onView?: () => void
@@ -21,7 +20,6 @@ export function StockItemRow({
   category,
   imageUrl,
   quantity,
-  minQuantity,
   status,
   onEditQuantity,
   onView,
@@ -41,7 +39,7 @@ export function StockItemRow({
 
       <HStack gap="1" w="70px" justify="center" fontWeight="bold" color="origem.texto">
         <Text>{quantity}</Text>
-        <Text color="origem.textoSuave" fontWeight="normal">/ {minQuantity}</Text>
+        <Text color="origem.textoSuave" fontWeight="normal">un.</Text>
       </HStack>
 
       <StatusBadge status={status} />

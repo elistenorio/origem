@@ -113,7 +113,6 @@ export function StockView() {
                   category={getOptionLabel(CATEGORIAS, p.categoria)}
                   imageUrl={p.imagemUrl}
                   quantity={p.estoque}
-                  minQuantity={LIMITE_BAIXO_ESTOQUE}
                   status={statusEstoque(p)}
                   onEditQuantity={() => setEditando(p)}
                   onView={() => router.push(`/produtos/${p.id}`)}
