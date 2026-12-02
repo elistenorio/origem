@@ -41,8 +41,9 @@ model Usuario {
   formasPagamento Json? // { titulo, detalhe }[]
   preferencias    Json?
 
-  artesao Artesao?
-  pedidos Pedido[]
+  artesao  Artesao?
+  pedidos  Pedido[]
+  carrinho ItemCarrinho[]
 }
 
 // ---------- Filtros da vitrine (antes em frontend/src/constants) ----------
@@ -163,7 +164,24 @@ model Produto {
   regiaoId    String
   regiao      Regiao    @relation(fields: [regiaoId], references: [id])
 
-  itensPedido ItemPedido[]
+  itensPedido   ItemPedido[]
+  itensCarrinho ItemCarrinho[]
+}
+
+// ---------- Carrinho ----------
+
+// Carrinho do usuário logado: uma linha por peça. Sem login, o carrinho fica só no navegador.
+// Guarda só a peça e a quantidade: preço, título e estoque são lidos da peça na hora (podem mudar).
+model ItemCarrinho {
+  quantidade   Int
+  adicionadoEm DateTime @default(now())
+
+  usuarioId String
+  usuario   Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  produtoId String
+  produto   Produto @relation(fields: [produtoId], references: [id], onDelete: Cascade)
+
+  @@id([usuarioId, produtoId])
 }
 
 // ---------- Pedidos ----------

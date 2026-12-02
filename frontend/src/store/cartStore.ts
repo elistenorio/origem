@@ -6,7 +6,7 @@ import type { Produto } from "@/types/produto"
 
 // Carrinho global (aula 05): qualquer tela lê e altera sem passar props.
 // `persist` guarda no localStorage, então o carrinho sobrevive ao recarregar a página.
-// Na Avaliação 2 as ações passam a sincronizar com o backend por um service.
+// Com login, o hook useCarrinhoSync manda cada mudança para o backend (o store não faz requisições).
 type CartStore = {
   items: ItemCarrinho[]
   frete: OpcaoFrete | null   // escolhido no carrinho e usado no checkout
@@ -15,6 +15,7 @@ type CartStore = {
   removeItem: (produtoId: string) => void
   updateQuantity: (produtoId: string, quantidade: number) => void
   clearCart: () => void
+  setItems: (items: ItemCarrinho[]) => void // troca os itens pelos do backend (login)
   totalItems: () => number   // valores derivados: calculados a partir dos itens, não guardados
   totalPrice: () => number
 }
@@ -55,6 +56,8 @@ export const useCartStore = create<CartStore>()(
       },
 
       clearCart: () => set({ items: [], frete: null }),
+
+      setItems: (items) => set({ items }),
 
       totalItems: () => get().items.reduce((soma, item) => soma + item.quantidade, 0),
 

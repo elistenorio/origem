@@ -3,6 +3,7 @@
 import { ApiError } from "@/services/api"
 import { authService } from "@/services/auth.service"
 import { useAuthStore } from "@/store/authStore"
+import { useCartStore } from "@/store/cartStore"
 import type { CadastroCompradorInput, Usuario } from "@/types/usuario"
 
 // Sessão do usuário: liga o authService (API) ao authStore (estado das telas).
@@ -36,12 +37,17 @@ export function useSessao() {
     return entrar(dados.email, dados.senha)
   }
 
-  /** Logout. Mesmo se a API falhar, a tela passa a tratar o usuário como deslogado. */
+  /**
+   * Logout. Mesmo se a API falhar, a tela passa a tratar o usuário como deslogado.
+   * O carrinho do navegador é esvaziado (fica salvo no backend e volta no próximo login),
+   * para a próxima pessoa no mesmo computador não ver as peças de quem saiu.
+   */
   async function sair() {
     try {
       await authService.logout()
     } finally {
       definirUsuario(null)
+      useCartStore.getState().clearCart()
     }
   }
 
