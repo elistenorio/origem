@@ -35,7 +35,9 @@ export function LoginForm() {
     setEnviando(true)
     try {
       const usuario = await entrar(email, senha)
-      router.replace(destinoDoRedirect() ?? INICIO_POR_PERFIL[usuario.perfil])
+      const destino = destinoDoRedirect()
+      const inicio = usuario.perfil === "comprador" ? "/" : INICIO_POR_PERFIL[usuario.perfil]
+      router.replace(destino && destino !== "/minha-conta" ? destino : inicio)
     } catch (e) {
       // Mensagem da API (ex.: "E-mail ou senha incorretos.", "Esta conta está suspensa...").
       setErro(e instanceof ApiError ? e.message : "Não foi possível entrar. Tente de novo.")
