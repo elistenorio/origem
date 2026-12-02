@@ -40,7 +40,7 @@ export const initialRegistrationData: ArtisanRegistrationData = {
   nomeArtistico: "", oficio: "", tempoAtuacao: "menos-1", areaAtuacao: "",
   tecnicas: [], outraTecnica: "", cidade: "", estado: "PE", regiao: "",
   historia: "", trabalho: "", origemTrabalho: "", gostaDeFazer: "",
-  possuiRegistro: "sim", participouFeiras: "sim", pertenceAssociacao: "sim",
+  possuiRegistro: "nao", participouFeiras: "nao", pertenceAssociacao: "nao",
   qualAssociacao: "", links: ["", "", ""],
   fotoPerfil: [], fotosPecas: [], fotosProcessos: [],
 }
