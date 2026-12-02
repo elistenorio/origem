@@ -32,19 +32,59 @@ describe("juntarCarrinhos (no login)", () => {
   })
 })
 
-describe("cartStore.setItems", () => {
+describe("cartStore: carrinho sincronizado e dono", () => {
+  const carrinho = () => useCartStore.getState()
+
   beforeEach(() => {
     localStorage.clear()
-    useCartStore.setState({ items: [], frete: null })
+    useCartStore.setState({ items: [], frete: null, dono: null })
   })
 
-  it("troca os itens pelos do backend e mantém o frete escolhido", () => {
+  it("setItems troca os itens pelos do backend, marca o dono e mantém o frete escolhido", () => {
     const frete: OpcaoFrete = { modalidade: "pac", nome: "PAC", valor: 20, prazo: "5 dias úteis" }
     useCartStore.setState({ items: [{ produto: conjBrasileiro, quantidade: 1 }], frete })
 
-    useCartStore.getState().setItems([{ produto: toalhaDeRenda, quantidade: 2 }])
+    carrinho().setItems([{ produto: toalhaDeRenda, quantidade: 2 }], "u1")
 
-    expect(useCartStore.getState().items).toEqual([{ produto: toalhaDeRenda, quantidade: 2 }])
-    expect(useCartStore.getState().frete).toEqual(frete)
+    expect(carrinho().items).toEqual([{ produto: toalhaDeRenda, quantidade: 2 }])
+    expect(carrinho().dono).toBe("u1")
+    expect(carrinho().frete).toEqual(frete)
+  })
+
+  it("carrinho montado sem login não tem dono", () => {
+    carrinho().addItem(conjBrasileiro, 1)
+
+    expect(carrinho().dono).toBeNull()
+  })
+
+  it("clearCart esvazia itens, frete e dono", () => {
+    carrinho().setItems([{ produto: conjBrasileiro, quantidade: 1 }], "u1")
+
+    carrinho().clearCart()
+
+    expect(carrinho()).toMatchObject({ items: [], frete: null, dono: null })
+  })
+
+  it("sessão expirada: clearIfOwned esvazia o carrinho que era de uma conta", () => {
+    carrinho().setItems([{ produto: conjBrasileiro, quantidade: 2 }], "u1")
+
+    carrinho().clearIfOwned()
+
+    expect(carrinho().items).toEqual([])
+    expect(carrinho().dono).toBeNull()
+  })
+
+  it("clearIfOwned não mexe no carrinho de visitante", () => {
+    carrinho().addItem(conjBrasileiro, 1)
+
+    carrinho().clearIfOwned()
+
+    expect(carrinho().items).toHaveLength(1)
+  })
+
+  it("o dono fica salvo no localStorage junto com os itens", () => {
+    carrinho().setItems([{ produto: conjBrasileiro, quantidade: 1 }], "u1")
+
+    expect(JSON.parse(localStorage.getItem("origem-carrinho") ?? "{}").state.dono).toBe("u1")
   })
 })
