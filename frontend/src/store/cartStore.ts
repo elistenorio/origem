@@ -10,12 +10,15 @@ import type { Produto } from "@/types/produto"
 type CartStore = {
   items: ItemCarrinho[]
   frete: OpcaoFrete | null   // escolhido no carrinho e usado no checkout
+  dono: string | null        // id da conta dona do carrinho (marcado pelo useCarrinhoSync); null = carrinho de visitante
   setFrete: (frete: OpcaoFrete | null) => void
   addItem: (produto: Produto, quantidade?: number) => void
   removeItem: (produtoId: string) => void
   updateQuantity: (produtoId: string, quantidade: number) => void
   clearCart: () => void
-  setItems: (items: ItemCarrinho[]) => void // troca os itens pelos do backend (login)
+  clearIfOwned: () => void   // esvazia só se o carrinho for de alguma conta (sessão expirada)
+  setItems: (items: ItemCarrinho[], dono: string) => void // troca os itens pelos do backend e marca o dono
+  setDono: (dono: string) => void
   totalItems: () => number   // valores derivados: calculados a partir dos itens, não guardados
   totalPrice: () => number
 }
@@ -28,6 +31,7 @@ export const useCartStore = create<CartStore>()(
     (set, get) => ({
       items: [],
       frete: null,
+      dono: null,
 
       setFrete: (frete) => set({ frete }),
 
@@ -55,9 +59,15 @@ export const useCartStore = create<CartStore>()(
         }))
       },
 
-      clearCart: () => set({ items: [], frete: null }),
+      clearCart: () => set({ items: [], frete: null, dono: null }),
 
-      setItems: (items) => set({ items }),
+      clearIfOwned: () => {
+        if (get().dono) get().clearCart()
+      },
+
+      setItems: (items, dono) => set({ items, dono }),
+
+      setDono: (dono) => set({ dono }),
 
       totalItems: () => get().items.reduce((soma, item) => soma + item.quantidade, 0),
 

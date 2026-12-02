@@ -7,7 +7,7 @@ const quantidadeDe = (produtoId: string) => carrinho().items.find((item) => item
 
 beforeEach(() => {
   localStorage.clear()
-  useCartStore.setState({ items: [], frete: null })
+  useCartStore.setState({ items: [], frete: null, dono: null })
 })
 
 describe("TC36 - Adição de peça ao carrinho e de peça que já está no carrinho (HU-016, Cenários 1 e 2) - nível componente (store do carrinho)", () => {

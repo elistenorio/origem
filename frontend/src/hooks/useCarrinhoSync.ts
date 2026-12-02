@@ -25,6 +25,7 @@ export function useCarrinhoSync() {
 
   useEffect(() => {
     if (!usuarioId) return
+    const contaId = usuarioId // id já conferido, para as funções abaixo
 
     const acabouDeEntrar = estavaDeslogado.current
     estavaDeslogado.current = false
@@ -35,13 +36,15 @@ export function useCarrinhoSync() {
     async function carregar() {
       try {
         const salvo = await carrinhoService.obter()
-        const visitante = useCartStore.getState().items
+        // Carrinho com dono é cópia de um carrinho salvo, nunca de visitante: não entra na soma.
+        const { items, dono } = useCartStore.getState()
+        const visitante = dono ? [] : items
         const carrinho =
           acabouDeEntrar && visitante.length > 0
             ? await carrinhoService.salvar(juntarCarrinhos(salvo.itens, visitante))
             : salvo
         if (!aindaLogado()) return
-        useCartStore.getState().setItems(carrinho.itens)
+        useCartStore.getState().setItems(carrinho.itens, contaId)
         sincronizado = true
       } catch (erro) {
         // Backend fora do ar: o carrinho continua funcionando no navegador.
@@ -51,6 +54,8 @@ export function useCarrinhoSync() {
 
     const cancelar = useCartStore.subscribe((estado, anterior) => {
       if (!sincronizado || estado.items === anterior.items) return
+      // Ex.: o checkout esvazia o carrinho (e o dono) depois do pedido; enquanto logado, ele continua desta conta.
+      if (aindaLogado() && estado.dono !== contaId) useCartStore.getState().setDono(contaId)
       clearTimeout(relogio)
       relogio = setTimeout(() => {
         // Logout no meio da espera: o carrinho esvaziado na saída não pode apagar o salvo.

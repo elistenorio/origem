@@ -13,7 +13,11 @@ export function useSessao() {
   const verificado = useAuthStore((s) => s.verificado)
   const definirUsuario = useAuthStore((s) => s.definirUsuario)
 
-  /** Confere no backend se o cookie ainda vale. Chamado uma vez ao abrir o site (SessionLoader). */
+  /**
+   * Confere no backend se o cookie ainda vale. Chamado uma vez ao abrir o site (SessionLoader).
+   * Sem sessão (o cookie expirou), o carrinho que era de uma conta sai do navegador, como no sair():
+   * ele continua salvo no backend e volta no próximo login, sem ser somado como carrinho de visitante.
+   */
   async function carregar() {
     try {
       definirUsuario(await authService.me())
@@ -21,6 +25,8 @@ export function useSessao() {
       // 401 = ninguém logado. Qualquer outro erro (ex.: backend fora do ar) também conta como deslogado.
       if (!(erro instanceof ApiError)) console.error(erro)
       definirUsuario(null)
+      // Backend fora do ar não é sessão expirada: aí o carrinho fica como está.
+      if (erro instanceof ApiError && erro.status === 401) useCartStore.getState().clearIfOwned()
     }
   }
 
