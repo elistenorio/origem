@@ -9,9 +9,13 @@ A equipe utilizou ferramentas de Inteligência Artificial durante o desenvolvime
 
 Caso tenha utilizado, descreva de forma geral como a IA apoiou o desenvolvimento do projeto.
 
-A equipe utilizou o Claude (chat) e, principalmente, o Claude Code como apoio no frontend da Avaliação 1: entendimento da estrutura do projeto e planejamento da ordem das telas; prototipação no Figma das telas que faltavam; implementação de telas e componentes a partir do design; revisão da organização de componentes, recipes e pastas; planejamento e implementação da Fake API (tipos, `db.json`, rotas, services, hook `useApi` e stores do carrinho e dos pedidos) e integração das telas com ela; correção de bugs; resolução de conflitos de Git; auditoria do código em relação aos critérios da Avaliação 1; documentação (`CLAUDE.md`, `docs/`, README e `.env.example`) e orientação sobre o deploy.
+A equipe usou o Claude (chat) e, principalmente, o Claude Code como apoio nas duas avaliações.
 
-A maior parte das contribuições foi enviada por pull request, para revisão da equipe antes de entrar na branch `main`. As sugestões foram conferidas no código, com verificação de tipos, build e testes no navegador, e parte delas foi descartada por conflitar com o trabalho de outros integrantes ou com os padrões do projeto (ver seção 7).
+Na Avaliação 1, no frontend: planejamento e prototipação das telas, implementação de telas e componentes, Fake API e integração das telas com ela, correção de bugs, conflitos de Git e documentação.
+
+Na Avaliação 2, com o backend real: rotas do backend e Swagger, carrinho e newsletter salvos no banco, regras de senha e estoque, redesenho acessível, teste do fluxo completo com correções e documentação.
+
+
 
 ---
 
@@ -23,7 +27,7 @@ A maior parte das contribuições foi enviada por pull request, para revisão da
 | GitHub Copilot |  |  |
 | Gemini |  |  |
 | Claude | Conversas de apoio: entender a estrutura do frontend (recipes do tema), como rodar o projeto, planejar a ordem das telas e organizar ideias | Giulia Marianna Dias Ferreira, Eulália Regina Silva de Albuquerque |
-| Outra: Claude Code (com o conector do Figma) | Prototipação de telas no Figma, implementação e refatoração de telas e componentes, Fake API e integração das telas, correção de bugs, auditoria do código, resolução de conflitos de Git, documentação, README e orientação sobre o deploy. Na Avaliação 2, também: checklist do que faltava, carrinho salvo no backend e teste do fluxo completo | Elis Tenório, Aguinaldo Neto, Sarah Cyrne Ferreira, Eulália Regina Silva de Albuquerque, Caliel Feijó |
+| Outra: Claude Code (com o conector do Figma) | Avaliação 1: telas, componentes e protótipos no Figma, Fake API, correção de bugs e documentação. Avaliação 2: rotas do backend, carrinho e newsletter no banco, regras de senha e estoque, redesenho acessível, teste do fluxo e documentação | Elis Tenório, Aguinaldo Neto, Sarah Cyrne Ferreira, Eulália Regina Silva de Albuquerque, Caliel Feijó |
 
 ---
 
@@ -317,13 +321,13 @@ Marquem os itens em que houve uso de IA.
 - [x] Pedidos
 - [ ] Recomendação
 - [ ] Processamento assíncrono
-- [ ] Cache
+- [x] Cache
 - [x] Testes
 - [x] Documentação
 - [x] README
 - [x] Deploy
 - [x] Correção de bugs
-- [x] Outro: resolução de conflitos de Git; planejamento das telas da entrega; auditoria do código em relação aos critérios de avaliação; comparação com o Figma; correção da autoria dos commits
+- [x] Outro: resolução de conflitos de Git; planejamento das telas da entrega; auditoria do código em relação aos critérios de avaliação; comparação com o Figma; correção da autoria dos commits; levantamento do que faltava para a Avaliação 2
 
 ---
 
