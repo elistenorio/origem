@@ -7,6 +7,7 @@ import { paginated, type Pagination } from "../../shared/pagination"
 import type { Paginated } from "../../shared/types/api"
 import type { AvancarPedidoInput, CriarPedidoInput, ItemPedido, Pedido, StatusAvanco } from "../../shared/types/pedido"
 import { produtosCache } from "../cache/produtos.cache"
+import { carrinhoRepository } from "../repositories/carrinho.repository"
 import { pedidosRepository } from "../repositories/pedidos.repository"
 import { produtosRepository } from "../repositories/produtos.repository"
 import { freteService } from "./frete.service"
@@ -30,12 +31,22 @@ function maiorPrazoEmDias(prazo: string): number | undefined {
   return numeros ? Math.max(...numeros.map(Number)) : undefined
 }
 
+// O pedido já foi gravado: se esvaziar o carrinho falhar, a compra não pode voltar como erro.
+// O frontend também limpa o carrinho depois da compra, então ele fica certo na próxima sincronização.
+async function esvaziarCarrinho(usuarioId: string) {
+  try {
+    await carrinhoRepository.limpar(usuarioId)
+  } catch (erro) {
+    console.warn("[carrinho] não foi possível esvaziar o carrinho depois do pedido:", erro instanceof Error ? erro.message : erro)
+  }
+}
+
 export const pedidosService = {
   /**
    * POST /pedidos: cria o pedido a partir do carrinho.
    * - Preço, título e artesão vêm do banco (a "foto" do momento da compra), nunca do front.
    * - O frete é recalculado pelo CEP: o front só escolhe a modalidade (PAC ou SEDEX).
-   * - Baixa o estoque. Se o comprador estiver logado, o pedido fica ligado a ele.
+   * - Baixa o estoque. Se o comprador estiver logado, o pedido fica ligado a ele e o carrinho salvo é esvaziado.
    */
   async criar(input: CriarPedidoInput, usuarioId?: string): Promise<Pedido> {
     // Mesma peça em duas linhas do carrinho vira uma linha só, com as quantidades somadas.
@@ -86,6 +97,7 @@ export const pedidosService = {
       throw new AppError(409, "OUT_OF_STOCK", `Estoque insuficiente para "${titulo}".`)
     }
     await produtosCache.invalidar() // o estoque das peças mudou
+    if (usuarioId) await esvaziarCarrinho(usuarioId)
     return resultado
   },
 

@@ -1,4 +1,5 @@
 import { produtosCache } from "../../src/infrastructure/cache/produtos.cache"
+import { carrinhoRepository } from "../../src/infrastructure/repositories/carrinho.repository"
 import { pedidosRepository } from "../../src/infrastructure/repositories/pedidos.repository"
 import { produtosRepository } from "../../src/infrastructure/repositories/produtos.repository"
 import { pedidosService } from "../../src/infrastructure/services/pedidos.service"
@@ -12,6 +13,7 @@ jest.mock("../../src/infrastructure/repositories/produtos.repository", () => ({
   produtosRepository: { buscarPublicadosPorIds: jest.fn() },
 }))
 jest.mock("../../src/infrastructure/cache/produtos.cache", () => ({ produtosCache: { invalidar: jest.fn() } }))
+jest.mock("../../src/infrastructure/repositories/carrinho.repository", () => ({ carrinhoRepository: { limpar: jest.fn() } }))
 
 const buscarPublicadosPorIds = jest.mocked(produtosRepository.buscarPublicadosPorIds)
 const criarComBaixaDeEstoque = jest.mocked(pedidosRepository.criarComBaixaDeEstoque)
@@ -19,6 +21,7 @@ const buscarPorId = jest.mocked(pedidosRepository.buscarPorId)
 const cancelar = jest.mocked(pedidosRepository.cancelar)
 const avancarStatus = jest.mocked(pedidosRepository.avancarStatus)
 const invalidarCache = jest.mocked(produtosCache.invalidar)
+const limparCarrinho = jest.mocked(carrinhoRepository.limpar)
 
 function novoPedido(itens: CriarPedidoInput["itens"]): CriarPedidoInput {
   const { comprador, endereco } = pedidoFake()
@@ -110,6 +113,33 @@ describe("pedidosService.criar - outras regras", () => {
       code: "NOT_FOUND",
     })
     expect(criarComBaixaDeEstoque).not.toHaveBeenCalled()
+  })
+
+  it("comprador logado: o carrinho salvo no backend é esvaziado depois do pedido", async () => {
+    buscarPublicadosPorIds.mockResolvedValue([produtoFake({ estoque: 6 })])
+    criarComBaixaDeEstoque.mockResolvedValue(pedidoFake())
+
+    await pedidosService.criar(novoPedido([{ produtoId: "p3", quantidade: 1 }]), "u1")
+
+    expect(limparCarrinho).toHaveBeenCalledWith("u1")
+  })
+
+  it("visitante: não há carrinho salvo para esvaziar", async () => {
+    buscarPublicadosPorIds.mockResolvedValue([produtoFake({ estoque: 6 })])
+    criarComBaixaDeEstoque.mockResolvedValue(pedidoFake())
+
+    await pedidosService.criar(novoPedido([{ produtoId: "p3", quantidade: 1 }]))
+
+    expect(limparCarrinho).not.toHaveBeenCalled()
+  })
+
+  it("falha ao esvaziar o carrinho não desfaz a compra: o pedido criado é devolvido", async () => {
+    buscarPublicadosPorIds.mockResolvedValue([produtoFake({ estoque: 6 })])
+    criarComBaixaDeEstoque.mockResolvedValue(pedidoFake())
+    limparCarrinho.mockRejectedValueOnce(new Error("banco fora do ar"))
+    jest.spyOn(console, "warn").mockImplementation(() => {})
+
+    await expect(pedidosService.criar(novoPedido([{ produtoId: "p3", quantidade: 1 }]), "u1")).resolves.toMatchObject({ id: "10500" })
   })
 })
 

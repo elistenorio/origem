@@ -3,6 +3,7 @@ import { adminRouter } from "./admin.routes"
 import { artesaosRouter } from "./artesaos.routes"
 import { authRouter } from "./auth.routes"
 import { avaliacoesRouter } from "./avaliacoes.routes"
+import { carrinhoRouter } from "./carrinho.routes"
 import { minhaContaRouter } from "./minhaConta.routes"
 import { pedidosRouter } from "./pedidos.routes"
 import { filtrosRouter } from "./filtros.routes"
@@ -25,7 +26,8 @@ router.use("/artesaos", artesaosRouter)
 router.use("/frete", freteRouter)
 router.use("/newsletter", newsletterRouter)
 
-// Pedidos, avaliações e área do usuário logado
+// Carrinho, pedidos, avaliações e área do usuário logado
+router.use("/carrinho", carrinhoRouter)
 router.use("/pedidos", pedidosRouter)
 router.use("/avaliacoes", avaliacoesRouter)
 router.use("/minha-conta", minhaContaRouter)
