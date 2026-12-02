@@ -36,7 +36,7 @@ function statusEstoque(p: Produto): StatusKey {
 }
 
 // Estoque (Tela 07 do artesão): resumo, alerta, filtros e lista com ações.
-// Peças: GET /minha-conta/produtos · resumo: GET /minha-conta/resumo · editar/remover: PATCH /minha-conta/produtos/{id}.
+// Peças: GET /minha-conta/produtos · resumo: GET /minha-conta/resumo · editar quantidade: PATCH /minha-conta/produtos/{id}.
 export function StockView() {
   const router = useRouter()
   const { valores, atualizar } = useUrlFilters(CHAVES)
@@ -116,7 +116,6 @@ export function StockView() {
                   minQuantity={LIMITE_BAIXO_ESTOQUE}
                   status={statusEstoque(p)}
                   onEditQuantity={() => setEditando(p)}
-                  onRemove={() => alterarPeca(p.id, { status: "indisponivel" })}
                   onView={() => router.push(`/produtos/${p.id}`)}
                 />
               ))}
