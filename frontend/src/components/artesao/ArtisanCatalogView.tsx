@@ -104,7 +104,7 @@ export function ArtisanCatalogView() {
                 visible={p.status !== "indisponivel"}
                 onEdit={p.status === "recusado" ? undefined : () => router.push(`/artesao/catalogo/${p.id}`)}
                 onView={() => router.push(`/produtos/${p.id}`)}
-                onToggleVisibility={() => alternarVisibilidade(p.id, p.status)}
+                onToggleVisibility={p.status === "publicado" || p.status === "indisponivel" ? () => alternarVisibilidade(p.id, p.status) : undefined}
               />
             ))}
           </Stack>

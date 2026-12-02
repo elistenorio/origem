@@ -11,7 +11,7 @@ const METODOS = [
     title: "Cartão de crédito",
     description: "Visa, Mastercard, Elo, American Express e Hipercard.",
     items: [
-      "Até 6x sem juros (parcela mínima de R$ 30)",
+      "Até 6x sem juros",
       "Aprovação em poucos minutos",
       "Dados protegidos, não ficam salvos sem sua autorização",
     ],
@@ -29,7 +29,7 @@ const METODOS = [
   {
     icon: BiFile,
     title: "Boleto bancário",
-    description: "Disponível para compras acima de R$ 50.",
+    description: "Pague pelo app do banco ou em lotéricas.",
     items: [
       "Vencimento em 2 dias úteis",
       "Compensação em até 3 dias úteis",

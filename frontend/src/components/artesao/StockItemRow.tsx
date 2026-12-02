@@ -1,5 +1,5 @@
 import { Box, Button, HStack, IconButton, Image, Text } from "@chakra-ui/react"
-import { BiShow, BiX } from "react-icons/bi"
+import { BiShow } from "react-icons/bi"
 import { StatusBadge, type StatusKey } from "@/components/common/StatusBadge"
 
 type StockItemRowProps = {
@@ -8,10 +8,8 @@ type StockItemRowProps = {
   category: string
   imageUrl: string
   quantity: number // estoque atual
-  minQuantity: number // estoque mínimo antes de virar "baixo estoque"
   status: StatusKey
   onEditQuantity?: () => void
-  onRemove?: () => void
   onView?: () => void
 }
 
@@ -22,10 +20,8 @@ export function StockItemRow({
   category,
   imageUrl,
   quantity,
-  minQuantity,
   status,
   onEditQuantity,
-  onRemove,
   onView,
 }: StockItemRowProps) {
   return (
@@ -43,7 +39,7 @@ export function StockItemRow({
 
       <HStack gap="1" w="70px" justify="center" fontWeight="bold" color="origem.texto">
         <Text>{quantity}</Text>
-        <Text color="origem.textoSuave" fontWeight="normal">/ {minQuantity}</Text>
+        <Text color="origem.textoSuave" fontWeight="normal">un.</Text>
       </HStack>
 
       <StatusBadge status={status} />
@@ -52,9 +48,6 @@ export function StockItemRow({
         Mudar quantidade
       </Button>
 
-      <IconButton aria-label="Marcar como indisponível" variant="ghost" size="lg" color="origem.texto" onClick={onRemove}>
-        <BiX />
-      </IconButton>
       <IconButton aria-label="Visualizar peça" variant="ghost" size="lg" color="origem.texto" onClick={onView}>
         <BiShow />
       </IconButton>

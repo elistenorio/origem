@@ -51,15 +51,17 @@ export function CatalogItemCard({
           <Text fontSize="xs" color="origem.textoSuave">
             {category} · Estoque: {stock} {stock === 1 ? "unidade" : "unidades"} · Atualizado em {updatedAt}
           </Text>
-          <IconButton
-            aria-label={visible ? "Ocultar da loja" : "Mostrar na loja"}
-            variant="ghost"
-            size="xs"
-            onClick={onToggleVisibility}
-            alignSelf="flex-start"
-          >
-            {visible ? <BiShow /> : <BiHide />}
-          </IconButton>
+          {onToggleVisibility && (
+            <IconButton
+              aria-label={visible ? "Ocultar da loja" : "Mostrar na loja"}
+              variant="ghost"
+              size="xs"
+              onClick={onToggleVisibility}
+              alignSelf="flex-start"
+            >
+              {visible ? <BiShow /> : <BiHide />}
+            </IconButton>
+          )}
         </Stack>
 
         <Stack gap="3" alignSelf="center" align="flex-end">

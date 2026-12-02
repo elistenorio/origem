@@ -152,7 +152,7 @@ export function CheckoutView() {
             <SectionCard title="Forma de pagamento">
               <PaymentFields dados={dados} erros={erros} total={subtotal + (frete?.valor ?? 0)} onChange={alterar} />
             </SectionCard>
-            <OrderSummary quantidade={quantidade} subtotal={subtotal} frete={frete}>
+            <OrderSummary quantidade={quantidade} subtotal={subtotal} frete={frete} pagamento={dados.pagamento}>
               {Object.keys(erros).length > 0 && (
                 <Alert.Root status="warning">
                   <Alert.Indicator />
