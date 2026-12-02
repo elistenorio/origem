@@ -8,4 +8,8 @@ export const REGIOES: OpcaoFiltro[] = [
   { value: "sertao", label: "Sertão" },
 ]
 
-export const ESTADOS: OpcaoFiltro[] = ["PE", "PB", "AL", "RN", "CE", "BA", "SE", "PI", "MA", "SP", "RJ", "MG"].map((uf) => ({ value: uf, label: uf }))
+
+export const ESTADOS: OpcaoFiltro[] = [
+  "AC", "AL", "AM", "AP", "BA", "CE", "DF", "ES", "GO", "MA", "MG", "MS", "MT", "PA",
+  "PB", "PE", "PI", "PR", "RJ", "RN", "RO", "RR", "RS", "SC", "SE", "SP", "TO",
+].map((uf) => ({ value: uf, label: uf }))
