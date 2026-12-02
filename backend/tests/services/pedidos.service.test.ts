@@ -186,6 +186,19 @@ describe("TC43 - Tentativa de cancelamento de pedido já enviado (HU-022, Cenár
   })
 })
 
+describe("pedidosService.cancelar - pedido já cancelado", () => {
+  it("responde 409 dizendo que o pedido já foi cancelado (e não que foi enviado)", async () => {
+    buscarPorId.mockResolvedValue(pedidoEncontrado({ status: "cancelado" }))
+
+    await expect(pedidosService.cancelar("10494", "Desisti", compradorLogado)).rejects.toMatchObject({
+      status: 409,
+      code: "CONFLICT",
+      message: "Este pedido já foi cancelado.",
+    })
+    expect(cancelar).not.toHaveBeenCalled()
+  })
+})
+
 describe("TC50 - Atualização do status do pedido para enviado e para entregue (HU-033, Cenários 1 e 2)", () => {
   afterEach(() => jest.useRealTimers())
 
