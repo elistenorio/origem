@@ -34,7 +34,7 @@ As tabelas são criadas pelo Render no passo 3 (`prisma migrate deploy`).
 1. Em [render.com](https://render.com): **New → Blueprint**, escolha o repositório. O Render lê o `render.yaml` e cria o serviço `origem-backend`.
 2. Preencha as variáveis que ele pede:
    - `DATABASE_URL` e `DIRECT_URL`: as do passo 2.
-   - `FRONTEND_URL`: o endereço do site na Vercel, **exato e sem `/` no fim** (ex.: `https://origem.vercel.app`). Ele libera o CORS e o cookie do login.
+   - `FRONTEND_URL`: o endereço do site na Vercel, **exato e sem `/` no fim** (ex.: `https://origem-nine.vercel.app`). Ele libera o CORS e o cookie do login.
    - `JWT_SECRET` é gerado sozinho, e `NODE_ENV` já vem como `production`.
 3. O build (`npm run render-build`) instala, compila e aplica as migrations no Supabase.
 4. Teste o endereço do serviço (ex.: `https://origem-backend.onrender.com/`): deve responder `{"status":"ok","api":"Origem"}`.
