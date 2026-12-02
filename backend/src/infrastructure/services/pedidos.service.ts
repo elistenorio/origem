@@ -101,6 +101,7 @@ export const pedidosService = {
     if (!ehDono && usuario.perfil !== "admin") {
       throw new AppError(403, "FORBIDDEN", "Você não tem permissão para alterar este pedido.")
     }
+    if (encontrado.pedido.status === "cancelado") throw new AppError(409, "CONFLICT", "Este pedido já foi cancelado.")
 
     const cancelado = await pedidosRepository.cancelar(id, motivo)
     if (!cancelado) throw new AppError(409, "CONFLICT", "Este pedido já foi enviado e não pode mais ser cancelado.")
