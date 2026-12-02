@@ -74,8 +74,8 @@ export function ProductPurchasePanel({ produto }: ProductPurchasePanelProps) {
       <Box bg="origem.passoFundo" p={4} borderRadius="md">
         <Text fontWeight="bold" fontSize="sm" mb={2}>Formas de pagamento</Text>
         <Grid templateColumns="1fr 1fr" gap={4}>
-          <Text fontSize="xs">Cartão de crédito<br/><strong>Até 12x sem juros</strong></Text>
-          <Text fontSize="xs">Pix<br/><strong>5% de desconto</strong></Text>
+          <Text fontSize="xs">Cartão de crédito<br/><strong>Até 6x sem juros</strong></Text>
+          <Text fontSize="xs">Pix<br/><strong>Aprovação na hora</strong></Text>
         </Grid>
       </Box>
 
