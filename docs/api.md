@@ -223,7 +223,7 @@ Erros:
 
 ### `GET /carrinho`
 
-Carrinho salvo do usuário logado (qualquer perfil). Sem login, o carrinho fica só no navegador (localStorage); ao entrar na conta, o frontend junta os dois e grava com `PUT /carrinho`.
+Carrinho salvo do usuário logado (qualquer perfil). Sem login, o carrinho fica só no navegador (localStorage). Ao entrar na conta, o frontend soma ao carrinho salvo o que a pessoa colocou como visitante e grava com `PUT /carrinho`; ao abrir o site já logado, usa o carrinho salvo. No logout ou com a sessão expirada, o carrinho sai do navegador e continua salvo aqui.
 
 Resposta `200`, com as peças lidas na hora (preço e estoque atuais), na ordem em que foram adicionadas:
 
@@ -397,7 +397,7 @@ Erros:
 - `401 UNAUTHORIZED`: sem login.
 - `403 FORBIDDEN`: cancelar pedido de outra pessoa (sem ser admin) ou avançar o andamento sem ser admin.
 - `404 NOT_FOUND`: o pedido não existe.
-- `409 CONFLICT`: o pedido não está na etapa certa (ex.: cancelar depois do envio, marcar como entregue um pedido em separação) ou mudou ao mesmo tempo por outra pessoa.
+- `409 CONFLICT`: o pedido não está na etapa certa (ex.: cancelar depois do envio, marcar como entregue um pedido em separação) ou mudou ao mesmo tempo por outra pessoa. Cancelar um pedido que já foi cancelado responde "Este pedido já foi cancelado.".
 
 ### `GET /minha-conta/produtos`
 
