@@ -98,6 +98,20 @@ Os services lançam `AppError(status, code, message)`, e o `errorHandler` monta 
 - **Opcional:** sem `REDIS_URL`, ou com o Redis fora do ar, a API continua funcionando, indo direto ao banco.
 - **Por quê:** a vitrine é a parte mais acessada do site, inclusive por visitantes sem login. A mesma lista e o mesmo detalhe são pedidos muitas vezes, e as peças mudam bem menos do que são lidas. Com o cache, essas leituras não repetem a consulta ao banco a cada visita. E, como o cache é limpo a cada mudança, o comprador não vê estoque nem preço desatualizados.
 
+## Decisões de arquitetura (ADRs)
+
+As decisões de arquitetura ficam registradas em [`adr/`](adr/), uma por arquivo, com o contexto, a decisão, as alternativas descartadas, as consequências e como verificar cada uma.
+
+| ADR | Decisão | Status |
+|---|---|---|
+| [ADR-001](adr/adr-001-adotar-baixa-de-estoque-atomica-com-atualizacao-condicional-dentro-de-uma-transacao.md) | Baixa de estoque atômica, com atualização condicional dentro de uma transação | Proposta |
+| [ADR-002](adr/adr-002-adotar-cache-redis-como-modelo-de-leitura-da-vitrine-cqrs-leve.md) | Cache Redis como modelo de leitura da vitrine (CQRS leve) | Proposta |
+| [ADR-003](adr/adr-003-isolar-o-controle-de-acesso-em-uma-camada-de-middlewares-de-autenticacao-e-perfil.md) | Controle de acesso isolado em uma camada de middlewares de autenticação e perfil | Proposta |
+| [ADR-004](adr/adr-004-centralizar-as-regras-de-acessibilidade-da-interface-numa-camada-de-tema-compartilhada.md) | Regras de acessibilidade da interface centralizadas numa camada de tema compartilhada | Aceita |
+| [ADR-005](adr/adr-005-isolar-as-regras-de-negocio-na-camada-de-services-com-acesso-a-dados-e-cache-em-camadas-substituiveis-nos-testes.md) | Regras de negócio na camada de services, com acesso a dados e cache substituíveis nos testes | Aceita |
+| [ADR-006](adr/adr-006-adotar-arquitetura-em-camadas-com-validacao-dupla-e-curadoria-obrigatoria-para-pecas.md) | Arquitetura em camadas com validação dupla e curadoria obrigatória para peças | Aceita |
+| [ADR-007](adr/adr-007-separar-cliente-e-servidor-com-frontend-nextjs-no-navegador-e-api-rest-express-como-unica-fonte-de-dados-e-regras.md) | Cliente e servidor separados: frontend Next.js no navegador e API REST Express como única fonte de dados e regras | Proposta |
+
 ## Testes
 
 Os testes unitários do backend ficam em `backend/tests/` e rodam com Jest (`npm test`). Eles cobrem as regras de negócio dos services (pedidos, avaliações, login e cadastro), as validações dos controllers e os middlewares de autenticação, perfil e erros. Cada `describe` leva o ID do caso do plano de testes (ex.: "TC09 - Quantidade em estoque fora da faixa permitida (HU-030, Cenários 3 e 4)"), para a saída do `npm test` mostrar os mesmos casos do documento. O banco não é usado: o service roda de verdade e o repository e o cache são trocados por funções falsas com `jest.mock`, que devolvem o que cada teste precisa. Assim o teste verifica só a regra de negócio. Disputas reais entre duas compras pela mesma peça dependem do banco e ficam para testes de integração. O teste do ADR-003 (`npm run test:acesso`) é diferente: chama a API já ligada, com o seed aplicado.
