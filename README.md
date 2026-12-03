@@ -172,32 +172,13 @@ Banco no Supabase, backend no Render (`render.yaml`) e frontend na Vercel. Passo
 
 ### Ambiente publicado
 
-Testes feitos em 02/12/2026 em https://origem-nine.vercel.app, com a API em https://origem-backend.onrender.com.
+**Vídeo do fluxo completo, com a aba Network aberta:** _a incluir_
 
-**Fluxo do comprador**
-
-| Etapa | Resultado | Print |
-|---|---|---|
-| Vitrine (home) | Peças em destaque carregadas da API | ![Vitrine](docs/evidencias/01-vitrine.png) |
-| Busca por "renda" no catálogo | 2 peças encontradas (Renda Renascença e Toalha de Renda) | ![Busca](docs/evidencias/02-busca.png) |
-| Filtro de categoria e ordenação | Cerâmica e Barro: 4 peças; "Menor preço" ordena de R$ 98,00 a R$ 557,00 | ![Filtros](docs/evidencias/03-filtros.png) |
-| Carrinho como visitante e frete | Toalha de Renda (R$ 389,90) + PAC (R$ 18,90) = R$ 408,80, com a opção SEDEX (R$ 27,50) | ![Carrinho](docs/evidencias/04-carrinho.png) |
-| Checkout logado como comprador | O carrinho do visitante foi mantido e o checkout veio com nome, telefone, e-mail e endereço da conta | ![Checkout](docs/evidencias/05-checkout.png) |
-| Pedido finalizado (Pix) | Pedido #10497 (Renda Renascença + PAC = R$ 575,90), status Processando, em Meus pedidos | ![Pedido](docs/evidencias/06-meus-pedidos.png) |
-
-**Login por perfil e painéis**
-
-| Perfil | Resultado | Print |
-|---|---|---|
-| Comprador (`ana.beatriz@email.com`) | Minha conta com dados, endereço e pedidos. Ao abrir `/artesao/dashboard` ou `/admin`, aparece "Esta área não é do seu perfil" | ![Acesso negado](docs/evidencias/07-acesso-negado.png) |
-| Artesã (`nara.azevedo@email.com`) | O pedido #10497 aparece em Pedidos e como "Novo pedido recebido" no Início; a Renda Renascença ficou Esgotada (0 un.) no estoque | ![Artesã](docs/evidencias/08-painel-artesao.png) |
-| Administrador (`admin@origem.com`) | Início com 2 pedidos hoje e R$ 575,90 em vendas do mês; o #10497 aparece em Acompanhamento com o próximo passo "Marcar como separado" | ![Admin](docs/evidencias/09-painel-admin.png) |
-
-**Persistência no banco (Supabase).** O pedido #10497 criado no site está na tabela `Pedido` do Supabase (`id` 10497, `status` processando, `criadoEm` 2026-12-02 23:25:33 UTC, que é 20:25 em Brasília). A mesma compra baixou o estoque da peça para 0, o que aparece no painel da artesã.
+**Persistência no banco (Supabase).** O pedido #10497 criado no site está na tabela `Pedido` do Supabase (`id` 10497, `status` processando, `criadoEm` 2026-12-02 23:25:33 UTC, que é 20:25 em Brasília). A mesma compra baixou o estoque da peça para 0.
 
 ![Pedido no Supabase](docs/evidencias/10-supabase-pedido.png)
 
-**Cache (Redis), medição detalhada.** Onde age e por quê: item "Cache" acima e [ADR-002](docs/adr/adr-002-adotar-cache-redis-como-modelo-de-leitura-da-vitrine-cqrs-leve.md) (o backend fica no Render, nos EUA, e o banco no Supabase, em São Paulo; o Redis evita essa ida ao banco). Medição na API publicada (02/12/2026):
+**Cache (Redis), medição detalhada.** O backend fica no Render, nos EUA, e o banco no Supabase, em São Paulo; o Redis evita essa ida ao banco. Medição na API publicada (02/12/2026):
 
 | Requisição | 1ª vez (MISS) | Repetida (HIT) |
 |---|---|---|
@@ -206,10 +187,8 @@ Testes feitos em 02/12/2026 em https://origem-nine.vercel.app, com a API em http
 | `GET /api/produtos/p1` | 1.673 ms | 212 ms |
 | `GET /api/produtos/p2` | 1.652 ms | 209 ms |
 
-Depois da compra do pedido #10497, a primeira leitura de `GET /api/produtos/p4` voltou `MISS` (1.030 ms, já com estoque 0) e a seguinte `HIT` (226 ms): a compra zerou o cache, como previsto na ADR-002.
+Depois da compra do pedido #10497, a primeira leitura de `GET /api/produtos/p4` voltou `MISS` (1.030 ms, já com estoque 0) e a seguinte `HIT` (226 ms): a compra zerou o cache.
 
 No print abaixo, a resposta de `GET /api/produtos?busca=vaso&pageSize=7` veio do Redis (`X-Cache: HIT`).
-
-Cenário da ADR-002 (50 requisições simultâneas a `GET /api/produtos?categoria=tecidos-bordados`, todas `HIT`): p95 de 815 ms na primeira rodada e 513 ms na segunda, dentro da meta de 1 s.
 
 ![Cache](docs/evidencias/11-cache.png)
