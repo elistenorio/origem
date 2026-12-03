@@ -172,7 +172,7 @@ Banco no Supabase, backend no Render (`render.yaml`) e frontend na Vercel. Passo
 
 ### Ambiente publicado
 
-**Vídeo do fluxo completo, com a aba Network aberta:** _a incluir_
+**Vídeo do fluxo completo, com a aba Network aberta:** https://www.youtube.com/watch?v=a_OSjPSdhqA
 
 **Persistência no banco (Supabase).** O pedido #10497 criado no site está na tabela `Pedido` do Supabase (`id` 10497, `status` processando, `criadoEm` 2026-12-02 23:25:33 UTC, que é 20:25 em Brasília). A mesma compra baixou o estoque da peça para 0.
 
