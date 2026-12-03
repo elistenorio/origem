@@ -159,7 +159,7 @@ Endpoints, métodos, parâmetros, exemplos de resposta e erros em [`docs/api.md`
 Banco no Supabase, backend no Render (`render.yaml`) e frontend na Vercel. Passo a passo em [`docs/deploy.md`](docs/deploy.md).
 
 - Site: https://origem-nine.vercel.app
-- API: https://origem-backend.onrender.com/api
+- API: https://origem-backend.onrender.com
 - Documentação da API (Swagger): https://origem-backend.onrender.com/api/docs
 
 ## Evidências
